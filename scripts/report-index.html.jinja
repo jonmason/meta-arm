@@ -22,7 +22,7 @@
               {% if details.recipe != recipe %}{{ details.recipe }} {% endif %}{{ details.version }}
             </a><br>
             <small>Latest: {{ details.upstream or "unknown" }}</small>
-            {% if details.patches or details.needs_update %}<br>{% endif %}
+            {% if details.patches or details.needs_update or details.appends %}<br>{% endif %}
             {% if details.patches %}
             <span class="tag {{ "is-info" if details.patches_safe else "is-danger" }}">
               {% trans count=details.patches|length %}
@@ -33,6 +33,7 @@
             </span>
             {% endif %}
             {% if details.needs_update %}<span class="tag is-danger">Upgrade</span>{% endif %}
+            {% if details.appends %}<span class="tag is-info">Appended</span>{% endif %}
           </td>
           {% else %}<td class="has-text-centered">–</td>{% endif %}
         {% endfor %}
@@ -45,7 +46,7 @@
 
 {% block content %}
   <p>Selected version; latest upstream version; patch and upgrade status.
-    Open a machine for patch names.</p>
+    Open a machine for patch names and applied appends.</p>
 
   <h2 class="title is-4">meta-arm recipes</h2>
   {{ matrix(groups.arm) }}
