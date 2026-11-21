@@ -92,6 +92,7 @@ def start_fvp(args, fvpconf, extra_args):
                 print(line.strip().decode(errors='ignore'))
     except FileNotFoundError as e:
         logger.error(f"FVP executable not found ({e})")
+        return 1
     finally:
         rv=fvp.stop()
 
