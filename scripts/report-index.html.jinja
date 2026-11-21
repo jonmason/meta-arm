@@ -1,50 +1,59 @@
 {% extends "report-base.html.jinja" %}
 {% block title %}Recipe Report{% endblock %}
 
-{% block content %}
-  <table class="table is-striped">
+{% macro matrix(recipes) %}
+  <div class="table-container">
+  <table class="table is-striped is-narrow is-bordered">
     <thead>
       <tr>
-        <th>Machine</th>
-        {% for recipe in recipes|sort %}
-        <th>{{ recipe }} ({{releases[recipe]|default("?")}})</th>
-        {% endfor %}
+        <th class="has-background-white" style="position: sticky; left: 0; z-index: 2">Machine</th>
+        {% for recipe in recipes %}<th style="min-width: 7rem; max-width: 10rem; overflow-wrap: anywhere">{{ recipe }}</th>{% endfor %}
       </tr>
     </thead>
     <tbody>
-      {% for machine, data in data|dictsort %}
+      {% for machine, recipes_for_machine in data|dictsort %}
       <tr>
-        <th><a href="{{machine}}.html">{{ machine }}</a></th>
-        {% for recipe in recipes|sort %}
-          {% if recipe in data %}
-            {% set details = data[recipe] %}
-            <td style="text-align: center">
-            <a href="{{machine}}.html#recipe-{{details.recipe}}">
-              {{ details.recipe if details.recipe != recipe}}
-              {{ details.version }}
-            </a>
-            {% if details.patches or details.needs_update %}
-            <br>
+        <th class="has-background-white" style="position: sticky; left: 0; z-index: 1"><a href="{{ machine }}.html">{{ machine }}</a></th>
+        {% for recipe in recipes %}
+          {% if recipe in recipes_for_machine %}
+          {% set details = recipes_for_machine[recipe] %}
+          <td class="has-text-centered">
+            <a href="{{ machine }}.html#recipe-{{ recipe|replace('/', '-') }}">
+              {% if details.recipe != recipe %}{{ details.recipe }} {% endif %}{{ details.version }}
+            </a><br>
+            <small>Latest: {{ details.upstream or "unknown" }}</small>
+            {% if details.patches or details.needs_update %}<br>{% endif %}
             {% if details.patches %}
-              <span class="tag {{ "is-info" if details.patches_safe else "is-danger" }}">
-                {% trans count=details.patches|length %}
-                  {{ count }} Patch
-                {% pluralize %}
-                  {{ count }} Patches
-                {% endtrans %}
-              </span>
+            <span class="tag {{ "is-info" if details.patches_safe else "is-danger" }}">
+              {% trans count=details.patches|length %}
+                {{ count }} Patch
+              {% pluralize %}
+                {{ count }} Patches
+              {% endtrans %}
+            </span>
             {% endif %}
-            {% if details.needs_update %}
-              <span class="tag is-danger">Upgrade</span>
-            {% endif %}
-            {% endif %}
-            </td>
-          {% else %}
-            <td>-</td>
-          {% endif %}
+            {% if details.needs_update %}<span class="tag is-danger">Upgrade</span>{% endif %}
+          </td>
+          {% else %}<td class="has-text-centered">–</td>{% endif %}
         {% endfor %}
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  <p>Selected version; latest upstream version; patch and upgrade status.
+    Open a machine for patch names.</p>
+
+  <h2 class="title is-4">meta-arm recipes</h2>
+  {{ matrix(groups.arm) }}
+
+  {% if groups.other %}
+  <details class="mt-5">
+    <summary>Other shared recipes ({{ groups.other|length }})</summary>
+    {{ matrix(groups.other) }}
+  </details>
+  {% endif %}
 {% endblock %}
