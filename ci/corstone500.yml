@@ -9,7 +9,8 @@ local_conf_header:
   sshpregen: |
     # Allow the use of the pregen keys as this is CI so safe
     COMPATIBLE_MACHINE:pn-ssh-pregen-hostkeys:corstone500 = "corstone500"
-  fvp-config: |
-    IMAGE_FEATURES:remove = " ssh-server-dropbear"
+  runtime-tests: |
+    CORE_IMAGE_EXTRA_INSTALL:append = " init-ifupdown"
+    TEST_SUITES = "${DEFAULT_TEST_SUITES}"
 
 machine: corstone500
