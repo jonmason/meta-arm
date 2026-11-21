@@ -7,7 +7,6 @@ import pathlib
 import re
 import sys
 
-import jinja2
 
 def trim_pv(pv):
     """
@@ -16,19 +15,14 @@ def trim_pv(pv):
     return "".join(pv.partition("+git")[:2])
 
 def needs_update(version, upstream):
-    """
-    Do a dumb comparison to determine if the version needs to be updated.
-    """
-    if "+git" in version:
-        # strip +git and see if this is a post-release snapshot
-        version = version.replace("+git", "")
-    return version != upstream
+    """Report an upgrade only when upstream is newer than the recipe."""
+    import bb.utils
 
-def safe_patches(patches):
-    for info in patches:
-        if info["status"] in ("Denied", "Pending", "Unknown"):
-            return False
-    return True
+    if not upstream:
+        return False
+    if upstream.endswith("-new-commits-available"):
+        return True
+    return bb.utils.vercmp_string(version, upstream) < 0
 
 def layer_path(layername: str, d) -> pathlib.Path:
     """
@@ -50,14 +44,18 @@ def layer_path(layername: str, d) -> pathlib.Path:
     return None
 
 def get_url_for_patch(layer: str, localpath: pathlib.Path, d) -> str:
-    relative = localpath.relative_to(layer_path(layer, d))
+    root = layer_path(layer, d)
+    if root is None or not localpath.is_relative_to(root):
+        return None
+    relative = localpath.relative_to(root)
 
     # TODO: use layerindexlib
     # TODO: assumes default branch
     if layer == "core":
         return f"https://git.openembedded.org/openembedded-core/tree/meta/{relative}"
     elif layer in ("meta-arm", "meta-arm-bsp", "arm-toolchain"):
-        return f"https://git.yoctoproject.org/meta-arm/tree/{layer}/{relative}"
+        directory = "meta-arm-toolchain" if layer == "arm-toolchain" else layer
+        return f"https://git.yoctoproject.org/meta-arm/tree/{directory}/{relative}"
     else:
         print(f"WARNING: Don't know web URL for layer {layer}", file=sys.stderr)
         return None
@@ -83,7 +81,35 @@ def extract_patch_info(src_uri, d):
     info["status"] = status
     return info
 
+def layer_dirs():
+    """Find this checkout's BitBake layers without a hard-coded layer list."""
+    root = pathlib.Path(__file__).resolve().parent.parent
+    return sorted(path for path in root.glob("meta-*")
+                  if (path / "conf" / "layer.conf").is_file())
+
+
+def recipe_name(path):
+    # BitBake recipe and append filenames are PN_VERSION.bb[append].
+    return path.stem.rsplit("_", 1)[0].rstrip("%") if "_" in path.stem else path.stem.rstrip("%")
+
+
+def all_recipes(layers):
+    names = {recipe_name(path) for layer in layers
+             for pattern in ("recipes-*/*/*.bb", "recipes-*/*/*.bbappend")
+             for path in layer.glob(pattern)}
+    return sorted(names)
+
+
+def upstream_key(d):
+    """Cache checks only when the source and update policy are identical."""
+    fields = ("PN", "PV", "SRC_URI", "SRCREV", "UPSTREAM_CHECK_COMMITS",
+              "UPSTREAM_CHECK_URI", "UPSTREAM_CHECK_REGEX",
+              "UPSTREAM_CHECK_GITTAGREGEX", "RECIPE_UPSTREAM_VERSION")
+    return tuple(d.getVar(field) for field in fields)
+
+
 def harvest_data(machines, recipes):
+    import bb.fetch
     import bb.tinfoil
     with bb.tinfoil.Tinfoil() as tinfoil:
         tinfoil.prepare(config_only=True)
@@ -92,145 +118,90 @@ def harvest_data(machines, recipes):
     import oe.recipeutils
     import oe.patch
 
-    # Queue of recipes that we're still looking for upstream releases for
-    to_check = list(recipes)
-
-    # Upstream releases
-    upstreams = {}
+    upstream_cache = {}
     # Machines to recipes to versions
     versions = {}
 
     for machine in machines:
-        print(f"Gathering data for {machine}...")
+        print(f"Gathering data for {machine}...", file=sys.stderr)
         os.environ["MACHINE"] = machine
         with bb.tinfoil.Tinfoil() as tinfoil:
             versions[machine] = {}
-
             tinfoil.prepare(quiet=2)
             for recipe in recipes:
                 try:
-                    d = tinfoil.parse_recipe(recipe)
+                    recipe_file = tinfoil.get_recipe_file(recipe)
                 except bb.providers.NoProvider:
                     continue
+                d = tinfoil.parse_recipe_file(recipe_file)
 
-                if recipe in to_check:
+                key = upstream_key(d)
+                if key not in upstream_cache:
                     try:
-                        info = oe.recipeutils.get_recipe_upstream_version(d)
-                        upstreams[recipe] = info["version"]
-                        to_check.remove(recipe)
-                    except (bb.providers.NoProvider, KeyError):
-                        pass
+                        upstream_cache[key] = oe.recipeutils.get_recipe_upstream_version(d)
+                    except (bb.fetch.FetchError, bb.fetch.NoMethodError, KeyError) as exc:
+                        print(f"Cannot check upstream version of {recipe}: {exc}", file=sys.stderr)
+                        upstream_cache[key] = {}
+                info = upstream_cache[key]
+                upstream = info.get("version") or None
 
                 details = versions[machine][recipe] = {}
                 details["recipe"] = d.getVar("PN")
                 details["version"] = trim_pv(d.getVar("PV"))
                 details["fullversion"] = d.getVar("PV")
+                details["upstream"] = upstream
+                details["needs_update"] = needs_update(
+                    info.get("current_version", d.getVar("PV")), upstream)
+                details["appends"] = [str(pathlib.Path(path))
+                                      for path in tinfoil.get_file_appends(recipe_file)]
                 details["patches"] = [extract_patch_info(p, d) for p in oe.patch.src_patches(d)]
-                details["patched"] = bool(details["patches"])
-                details["patches_safe"] = safe_patches(details["patches"])
+                details["patches_safe"] = all(
+                    patch["status"] not in ("Denied", "Pending", "Unknown")
+                    for patch in details["patches"])
 
-    # Now backfill the upstream versions
-    for machine in versions:
-        for recipe in versions[machine]:
-            data = versions[machine][recipe]
-            data["upstream"] = upstreams[recipe]
-            data["needs_update"] = needs_update(data["version"], data["upstream"])
-    return upstreams, versions
-
-# TODO can this be inferred from the list of recipes in the layer
-recipes = ("boot-wrapper-aarch64",
-           "edk2-firmware",
-           "gator-daemon",
-           "hafnium",
-           "opencsd",
-           "optee-ftpm",
-           "optee-os",
-           "sbsa-acs",
-           "scp-firmware",
-           "trusted-firmware-a",
-           "trusted-firmware-m",
-           "u-boot",
-           "virtual/kernel")
+    return versions
 
 
-class Format:
-    """
-    The name of this format
-    """
-    name = None
-    """
-    Registry of names to classes
-    """
-    registry = {}
+def recipe_groups(data, layers):
+    """Show shared meta-arm recipes first; keep other shared recipes accessible."""
+    arm_layer = next(layer for layer in layers if layer.name == "meta-arm")
+    arm_recipes = {recipe_name(path) for path in arm_layer.glob("recipes-*/*/*.bb")}
+    groups = {"arm": [], "other": []}
+    for name in sorted({name for recipes in data.values() for name in recipes}):
+        if len(data) > 1 and sum(name in recipes for recipes in data.values()) == 1:
+            continue
+        groups["arm" if name in arm_recipes else "other"].append(name)
+    return groups
 
-    def __init_subclass__(cls, **kwargs):
-        super().__init_subclass__(**kwargs)
-        assert cls.name
-        cls.registry[cls.name] = cls
 
-    @classmethod
-    def get_format(cls, name):
-        return cls.registry[name]()
+def render_report(data, layers, output):
+    import jinja2
 
-    def render(self, context, output: pathlib.Path):
-        pass
-
-    def get_template(self, name):
-        template_dir = os.path.dirname(os.path.abspath(__file__))
-        env = jinja2.Environment(
-            loader=jinja2.FileSystemLoader(template_dir),
-            extensions=['jinja2.ext.i18n'],
-            autoescape=jinja2.select_autoescape(),
-            trim_blocks=True,
-            lstrip_blocks=True
-        )
-
-        # We only need i18n for plurals
-        env.install_null_translations()
-
-        return env.get_template(name)
-
-class TextOverview(Format):
-    name = "overview.txt"
-
-    def render(self, context, output: pathlib.Path):
-        with open(output, "wt") as f:
-            f.write(self.get_template(f"machine-summary-overview.txt.jinja").render(context))
-
-class HtmlUpdates(Format):
-    name = "report"
-
-    def render(self, context, output: pathlib.Path):
-        if output.exists() and not output.is_dir():
-            print(f"{output} is not a directory", file=sys.stderr)
-            sys.exit(1)
-
-        if not output.exists():
-            output.mkdir(parents=True)
-
-        with open(output / "index.html", "wt") as f:
-            f.write(self.get_template(f"report-index.html.jinja").render(context))
-
-        subcontext = context.copy()
-        del subcontext["data"]
-        for machine, subdata in context["data"].items():
-            subcontext["machine"] = machine
-            subcontext["data"] = subdata
-            with open(output / f"{machine}.html", "wt") as f:
-                f.write(self.get_template(f"report-details.html.jinja").render(subcontext))
+    output.mkdir(parents=True, exist_ok=True)
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(pathlib.Path(__file__).parent),
+        extensions=["jinja2.ext.i18n"], autoescape=True,
+        trim_blocks=True, lstrip_blocks=True)
+    env.install_null_translations()
+    context = {"timestamp": datetime.datetime.now().strftime("%c"),
+               "data": data, "groups": recipe_groups(data, layers)}
+    machine_only = {name for name in {n for recipes in data.values() for n in recipes}
+                    if sum(name in recipes for recipes in data.values()) == 1}
+    (output / "index.html").write_text(
+        env.get_template("report-index.html.jinja").render(context), encoding="utf-8")
+    for machine, recipes in data.items():
+        (output / f"{machine}.html").write_text(
+            env.get_template("report-details.html.jinja").render(
+                timestamp=context["timestamp"], machine=machine, data=recipes,
+                machine_only=machine_only),
+            encoding="utf-8")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="machine-summary")
+    parser = argparse.ArgumentParser(description="Generate a machine recipe update report")
     parser.add_argument("machines", nargs="+", help="machine names", metavar="MACHINE")
-    parser.add_argument("-t", "--type", required=True, choices=Format.registry.keys())
-    parser.add_argument("-o", "--output", type=pathlib.Path, required=True)
+    parser.add_argument("-o", "--output", type=pathlib.Path, required=True,
+                        help="output directory")
     args = parser.parse_args()
-
-    context = {}
-    # TODO: include git describe for meta-arm
-    context["timestamp"] = str(datetime.datetime.now().strftime("%c"))
-    context["recipes"] = sorted(recipes)
-    context["releases"], context["data"] = harvest_data(args.machines, recipes)
-
-    formatter = Format.get_format(args.type)
-    formatter.render(context, args.output)
+    layers = layer_dirs()
+    recipes = all_recipes(layers)
+    render_report(harvest_data(args.machines, recipes), layers, args.output)
