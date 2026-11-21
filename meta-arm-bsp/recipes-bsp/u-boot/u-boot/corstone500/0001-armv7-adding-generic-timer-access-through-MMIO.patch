@@ -21,8 +21,8 @@ Upstream-Status: Pending [Not submitted to upstream yet]
 Signed-off-by: Abdellatif El Khlifi <abdellatif.elkhlifi@arm.com>
 ---
  arch/arm/cpu/armv7/Makefile     |  1 +
- arch/arm/cpu/armv7/mmio_timer.c | 75 +++++++++++++++++++++++++++++++++
- 2 files changed, 76 insertions(+)
+ arch/arm/cpu/armv7/mmio_timer.c | 77 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 78 insertions(+)
  create mode 100644 arch/arm/cpu/armv7/mmio_timer.c
 
 diff --git a/arch/arm/cpu/armv7/Makefile b/arch/arm/cpu/armv7/Makefile
@@ -42,14 +42,16 @@ new file mode 100644
 index 000000000000..edd806e06e42
 --- /dev/null
 +++ b/arch/arm/cpu/armv7/mmio_timer.c
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,77 @@
 +// SPDX-License-Identifier: GPL-2.0+
 +/*
 + * Copyright (c) 2019, Arm Limited. All rights reserved.
 + *
 + */
 +
-+#include <common.h>
++#include <config.h>
++#include <init.h>
++#include <time.h>
 +#include <asm/io.h>
 +#include <div64.h>
 +#include <bootstage.h>

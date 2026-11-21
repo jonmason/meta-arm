@@ -15,10 +15,10 @@ Signed-off-by: Abdellatif El Khlifi <abdellatif.elkhlifi@arm.com>
  arch/arm/Kconfig                       |  10 +++
  board/armltd/corstone500/Kconfig       |  12 +++
  board/armltd/corstone500/Makefile      |   8 ++
- board/armltd/corstone500/corstone500.c |  48 ++++++++++++
+ board/armltd/corstone500/corstone500.c |  49 ++++++++++++
  configs/corstone500_defconfig          |  41 ++++++++++
- include/configs/corstone500.h          | 103 +++++++++++++++++++++++++
- 6 files changed, 222 insertions(+)
+ include/configs/corstone500.h          | 104 +++++++++++++++++++++++++
+ 6 files changed, 224 insertions(+)
  create mode 100644 board/armltd/corstone500/Kconfig
  create mode 100644 board/armltd/corstone500/Makefile
  create mode 100644 board/armltd/corstone500/corstone500.c
@@ -90,7 +90,7 @@ new file mode 100644
 index 000000000000..19ec5564291f
 --- /dev/null
 +++ b/board/armltd/corstone500/corstone500.c
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,49 @@
 +// SPDX-License-Identifier: GPL-2.0+
 +/*
 + * (C) Copyright 2022 ARM Limited
@@ -98,7 +98,8 @@ index 000000000000..19ec5564291f
 + * Rui Miguel Silva <rui.silva@linaro.org>
 + */
 +
-+#include <common.h>
++#include <config.h>
++#include <init.h>
 +#include <dm.h>
 +#include <dm/platform_data/serial_pl01x.h>
 +#include <malloc.h>
@@ -191,7 +192,7 @@ new file mode 100644
 index 000000000000..555e0e44e432
 --- /dev/null
 +++ b/include/configs/corstone500.h
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,104 @@
 +/* SPDX-License-Identifier: GPL-2.0+ */
 +/*
 + * (C) Copyright 2022 ARM Limited
@@ -266,17 +267,17 @@ index 000000000000..555e0e44e432
 +
 +#define CFG_EXTRA_ENV_SETTINGS     \
 +				"kernel_name=Image\0"           \
-+				"kernel_addr=0x80f00000\0"      \
++				"kernel_addr=0x84000000\0"      \
 +				"initrd_name=ramdisk.img\0"     \
-+				"initrd_addr=0x84000000\0"      \
++				"initrd_addr=0x86000000\0"      \
 +				"fdt_name=devtree.dtb\0"        \
 +				"fdt_addr=0x83000000\0"         \
 +				"fdt_high=0xffffffff\0"         \
 +				"initrd_high=0xffffffff\0"
 +
 +#define CONFIG_BOOTCOMMAND	"echo copy to RAM...; " \
-+				"cp.b 0x80100000 $kernel_addr 0xb00000; " \
-+				"cp.b 0x80d00000 $initrd_addr 0x800000; " \
++				"cp.b 0x80100000 $kernel_addr 0x1000000; " \
++				"cp.b 0x81100000 $initrd_addr 0x800000; " \
 +				"bootz $kernel_addr $initrd_addr:0x800000 $fdt_addr"
 +
 +/* Monitor Command Prompt */
@@ -290,6 +291,7 @@ index 000000000000..555e0e44e432
 +#define CONFIG_FLASH_CFI_DRIVER		1
 +#define CONFIG_SYS_FLASH_CFI_WIDTH	FLASH_CFI_32BIT
 +#define CONFIG_SYS_MAX_FLASH_BANKS	1
++#define CONFIG_SYS_MAX_FLASH_SECT	512
 +
 +#define CONFIG_SYS_FLASH_EMPTY_INFO   /* flinfo indicates empty blocks */
 +#define FLASH_MAX_SECTOR_SI		0x00040000
