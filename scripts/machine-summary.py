@@ -99,11 +99,26 @@ def recipe_name(path):
     return path.stem.rsplit("_", 1)[0].rstrip("%") if "_" in path.stem else path.stem.rstrip("%")
 
 
+def compatibility_only_append(path):
+    statements = [line.strip() for line in path.read_text().splitlines()
+                  if line.strip() and not line.lstrip().startswith("#")]
+    return bool(statements) and all(re.match(
+        r"^COMPATIBLE_MACHINE(?::[^\s=]+)*\s*(?:\?=|:=|\+=|=\+|\.=|=\.|=)",
+        line) for line in statements)
+
+
 def all_recipes(layers):
     names = {recipe_name(path) for layer in layers
-             for pattern in ("recipes-*/*/*.bb", "recipes-*/*/*.bbappend")
-             for path in layer.glob(pattern)}
+             for path in layer.glob("recipes-*/*/*.bb")}
+    names.update(recipe_name(path) for layer in append_layers(layers)
+                 for path in layer.rglob("*.bbappend")
+                 if not compatibility_only_append(path))
     return sorted(names)
+
+
+def append_layers(layers):
+    return [layer for layer in layers
+            if layer.name in ("meta-arm", "meta-arm-bsp")]
 
 
 def upstream_key(d):
@@ -114,9 +129,10 @@ def upstream_key(d):
     return tuple(d.getVar(field) for field in fields)
 
 
-def harvest_data(machines, recipes):
+def harvest_data(machines, recipes, layers):
     import bb.fetch
     import bb.tinfoil
+    allowed_appends = append_layers(layers)
     with bb.tinfoil.Tinfoil() as tinfoil:
         tinfoil.prepare(config_only=True)
         corepath = layer_path("core", tinfoil.config_data)
@@ -149,6 +165,15 @@ def harvest_data(machines, recipes):
                         recipe_file = tinfoil.get_recipe_file(recipe)
                     except bb.providers.NoProvider:
                         continue
+                    appends = [str(path) for path in
+                               tinfoil.get_file_appends(recipe_file)
+                               if any(pathlib.Path(path).is_relative_to(layer)
+                                      for layer in allowed_appends)
+                               and not compatibility_only_append(pathlib.Path(path))]
+                    if not appends and not any(
+                            pathlib.Path(recipe_file).is_relative_to(layer)
+                            for layer in layers):
+                        continue
                     d = tinfoil.parse_recipe_file(recipe_file)
 
                     key = upstream_key(d)
@@ -168,8 +193,7 @@ def harvest_data(machines, recipes):
                     details["upstream"] = upstream
                     details["needs_update"] = needs_update(
                         info.get("current_version", d.getVar("PV")), upstream)
-                    details["appends"] = [str(pathlib.Path(path))
-                                          for path in tinfoil.get_file_appends(recipe_file)]
+                    details["appends"] = appends
                     details["patches"] = [extract_patch_info(p, d) for p in oe.patch.src_patches(d)]
                     details["patches_safe"] = all(
                         patch["status"] not in ("Denied", "Pending", "Unknown")
@@ -228,4 +252,5 @@ if __name__ == "__main__":
     if not machines:
         parser.error("no machines found")
     recipes = all_recipes(layers)
-    render_report(harvest_data(machines, recipes), layers, args.output)
+    render_report(harvest_data(machines, recipes, layers),
+                  layers, args.output)
