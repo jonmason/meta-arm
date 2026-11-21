@@ -6,6 +6,7 @@ import os
 import pathlib
 import re
 import sys
+import tempfile
 
 
 def trim_pv(pv):
@@ -88,6 +89,11 @@ def layer_dirs():
                   if (path / "conf" / "layer.conf").is_file())
 
 
+def all_machines(layers):
+    return sorted({path.stem for layer in layers
+                   for path in layer.glob("conf/machine/*.conf")})
+
+
 def recipe_name(path):
     # BitBake recipe and append filenames are PN_VERSION.bb[append].
     return path.stem.rsplit("_", 1)[0].rstrip("%") if "_" in path.stem else path.stem.rstrip("%")
@@ -124,40 +130,50 @@ def harvest_data(machines, recipes):
 
     for machine in machines:
         print(f"Gathering data for {machine}...", file=sys.stderr)
-        os.environ["MACHINE"] = machine
-        with bb.tinfoil.Tinfoil() as tinfoil:
-            versions[machine] = {}
-            tinfoil.prepare(quiet=2)
-            for recipe in recipes:
-                try:
-                    recipe_file = tinfoil.get_recipe_file(recipe)
-                except bb.providers.NoProvider:
-                    continue
-                d = tinfoil.parse_recipe_file(recipe_file)
+        if not re.fullmatch(r"[A-Za-z0-9_.+-]+", machine):
+            raise ValueError(f"Invalid machine name: {machine}")
+        with tempfile.TemporaryDirectory(prefix="machine-summary-") as tempdir:
+            machine_conf = pathlib.Path(tempdir) / "machine.conf"
+            machine_conf.write_text(f'MACHINE = "{machine}"\n', encoding="utf-8")
+            config = bb.tinfoil.TinfoilConfigParameters(
+                config_only=False, quiet=2, postfile=[str(machine_conf)])
+            with bb.tinfoil.Tinfoil() as tinfoil:
+                versions[machine] = {}
 
-                key = upstream_key(d)
-                if key not in upstream_cache:
+                tinfoil.prepare(quiet=2, config_params=config)
+                selected = tinfoil.config_data.getVar("MACHINE")
+                if selected != machine:
+                    raise RuntimeError(f"BitBake selected {selected!r} instead of {machine!r}")
+                for recipe in recipes:
                     try:
-                        upstream_cache[key] = oe.recipeutils.get_recipe_upstream_version(d)
-                    except (bb.fetch.FetchError, bb.fetch.NoMethodError, KeyError) as exc:
-                        print(f"Cannot check upstream version of {recipe}: {exc}", file=sys.stderr)
-                        upstream_cache[key] = {}
-                info = upstream_cache[key]
-                upstream = info.get("version") or None
+                        recipe_file = tinfoil.get_recipe_file(recipe)
+                    except bb.providers.NoProvider:
+                        continue
+                    d = tinfoil.parse_recipe_file(recipe_file)
 
-                details = versions[machine][recipe] = {}
-                details["recipe"] = d.getVar("PN")
-                details["version"] = trim_pv(d.getVar("PV"))
-                details["fullversion"] = d.getVar("PV")
-                details["upstream"] = upstream
-                details["needs_update"] = needs_update(
-                    info.get("current_version", d.getVar("PV")), upstream)
-                details["appends"] = [str(pathlib.Path(path))
-                                      for path in tinfoil.get_file_appends(recipe_file)]
-                details["patches"] = [extract_patch_info(p, d) for p in oe.patch.src_patches(d)]
-                details["patches_safe"] = all(
-                    patch["status"] not in ("Denied", "Pending", "Unknown")
-                    for patch in details["patches"])
+                    key = upstream_key(d)
+                    if key not in upstream_cache:
+                        try:
+                            upstream_cache[key] = oe.recipeutils.get_recipe_upstream_version(d)
+                        except (bb.fetch.FetchError, bb.fetch.NoMethodError, KeyError) as exc:
+                            print(f"Cannot check upstream version of {recipe}: {exc}", file=sys.stderr)
+                            upstream_cache[key] = {}
+                    info = upstream_cache[key]
+                    upstream = info.get("version") or None
+
+                    details = versions[machine][recipe] = {}
+                    details["recipe"] = d.getVar("PN")
+                    details["version"] = trim_pv(d.getVar("PV"))
+                    details["fullversion"] = d.getVar("PV")
+                    details["upstream"] = upstream
+                    details["needs_update"] = needs_update(
+                        info.get("current_version", d.getVar("PV")), upstream)
+                    details["appends"] = [str(pathlib.Path(path))
+                                          for path in tinfoil.get_file_appends(recipe_file)]
+                    details["patches"] = [extract_patch_info(p, d) for p in oe.patch.src_patches(d)]
+                    details["patches_safe"] = all(
+                        patch["status"] not in ("Denied", "Pending", "Unknown")
+                        for patch in details["patches"])
 
     return versions
 
@@ -198,10 +214,18 @@ def render_report(data, layers, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate a machine recipe update report")
-    parser.add_argument("machines", nargs="+", help="machine names", metavar="MACHINE")
+    parser.add_argument("machines", nargs="*", help="machine names", metavar="MACHINE")
+    parser.add_argument("--all-machines", action="store_true",
+                        help="include every machine in this checkout")
     parser.add_argument("-o", "--output", type=pathlib.Path, required=True,
                         help="output directory")
     args = parser.parse_args()
+    if not args.machines and not args.all_machines:
+        parser.error("specify a machine or --all-machines")
+
     layers = layer_dirs()
+    machines = sorted(set(args.machines) | set(all_machines(layers) if args.all_machines else []))
+    if not machines:
+        parser.error("no machines found")
     recipes = all_recipes(layers)
-    render_report(harvest_data(args.machines, recipes), layers, args.output)
+    render_report(harvest_data(machines, recipes), layers, args.output)
