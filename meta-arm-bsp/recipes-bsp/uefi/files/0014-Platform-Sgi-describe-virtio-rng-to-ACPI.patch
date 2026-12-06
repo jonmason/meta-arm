@@ -94,7 +94,8 @@ diff --git a/Platform/ARM/SgiPkg/AcpiTables/RdV3AcpiTables.inf b/Platform/ARM/Sg
    gArmSgiTokenSpaceGuid.PcdVirtioP9Size
    gArmSgiTokenSpaceGuid.PcdVirtioP9Interrupt
 diff --git a/Platform/ARM/SgiPkg/AcpiTables/SsdtRosVirtioRng.asl b/Platform/ARM/SgiPkg/AcpiTables/SsdtRosVirtioRng.asl
---- a/Platform/ARM/SgiPkg/AcpiTables/SsdtRosVirtioRng.asl
+new file mode 100644
+--- /dev/null
 +++ b/Platform/ARM/SgiPkg/AcpiTables/SsdtRosVirtioRng.asl
 @@ -0,0 +1,29 @@
 +/** @file

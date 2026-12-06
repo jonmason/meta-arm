@@ -1,0 +1,49 @@
+From: Jon Mason <jdmason@kudzu.us>
+Subject: [PATCH] psci: trace RDV3R1 second-chip CPU startup
+
+Linux sees a successful CPU_ON request for the first CPU on chip 1, but
+that CPU does not reach the Linux secondary C entry. Log the SCMI power
+request and the PSCI CPU-on finisher to locate the missing transition.
+
+Upstream-Status: Inappropriate [temporary diagnostic]
+
+Signed-off-by: Jon Mason <jdmason@kudzu.us>
+---
+ drivers/arm/css/scp/css_pm_scmi.c | 4 ++++
+ lib/psci/psci_on.c                | 3 +++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/drivers/arm/css/scp/css_pm_scmi.c b/drivers/arm/css/scp/css_pm_scmi.c
+--- a/drivers/arm/css/scp/css_pm_scmi.c
++++ b/drivers/arm/css/scp/css_pm_scmi.c
+@@ -230,8 +230,12 @@ void css_scp_on(u_register_t mpidr)
+ 
+ 	css_scp_core_pos_to_scmi_channel(core_pos, &domain_id,
+ 			&channel_id);
++	INFO("PSCI CPU_ON: MPIDR=0x%lx core=%u SCMI channel=%u domain=%u\n",
++	     (unsigned long)mpidr, core_pos, channel_id, domain_id);
+ 	ret = scmi_pwr_state_set(scmi_handles[channel_id],
+ 		domain_id, scmi_pwr_state);
++	INFO("PSCI CPU_ON: MPIDR=0x%lx SCMI returned %d\n",
++	     (unsigned long)mpidr, ret);
+ 	if (ret != SCMI_E_QUEUED && ret != SCMI_E_SUCCESS) {
+ 		ERROR("SCMI set power state command return 0x%x unexpected\n",
+ 				ret);
+diff --git a/lib/psci/psci_on.c b/lib/psci/psci_on.c
+--- a/lib/psci/psci_on.c
++++ b/lib/psci/psci_on.c
+@@ -162,4 +162,6 @@ void psci_cpu_on_finish(unsigned int cpu_idx, const psci_power_state_t *state_info)
+ {
++	INFO("PSCI CPU_ON finish: core=%u MPIDR=0x%lx entered\n",
++	     cpu_idx, (unsigned long)(read_mpidr() & MPIDR_AFFINITY_MASK));
+ 	/*
+ 	 * Plat. management: Perform the platform specific actions
+ 	 * for this cpu e.g. enabling the gic or zeroing the mailbox
+@@ -213,6 +215,7 @@ void psci_cpu_on_finish(unsigned int cpu_idx, const psci_power_state_t *state_info)
+ 	PUBLISH_EVENT(psci_cpu_on_finish);
+ 
+ 	/* Populate the mpidr field within the cpu node array */
++	INFO("PSCI CPU_ON finish: core=%u completed\n", cpu_idx);
+ 	/* This needs to be done only once */
+ 	psci_cpu_pd_nodes[cpu_idx].mpidr = read_mpidr() & MPIDR_AFFINITY_MASK;
+ }

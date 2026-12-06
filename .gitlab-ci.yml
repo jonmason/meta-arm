@@ -335,6 +335,12 @@ rdv3:
     matrix:
       - TESTING: testimage
 
+rdv3r1:
+  extends: .build
+  parallel:
+    matrix:
+      - TESTING: testimage
+
 sbsa-ref:
   extends: .build
   parallel:

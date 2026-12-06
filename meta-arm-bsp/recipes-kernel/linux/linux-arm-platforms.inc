@@ -131,8 +131,16 @@ KCONF_BSP_AUDIT_LEVEL:rdv2 = "0"
 # RDV3 KMACHINE
 #
 COMPATIBLE_MACHINE:rdv3 = "rdv3"
+FILESEXTRAPATHS:prepend:rdv3 := "${ARMBSPFILESPATHS}"
 KBUILD_DEFCONFIG:rdv3 = "defconfig"
 KCONFIG_MODE:rdv3 = "--alldefconfig"
+SRC_URI:append:rdv3 = " file://rdv3-drop-obsolete-defconfig-options.patch"
+COMPATIBLE_MACHINE:rdv3r1 = "rdv3r1"
+FILESEXTRAPATHS:prepend:rdv3r1 := "${ARMBSPFILESPATHS}"
+KBUILD_DEFCONFIG:rdv3r1 = "defconfig"
+KCONFIG_MODE:rdv3r1 = "--alldefconfig"
+SRC_URI:append:rdv3r1 = " file://rdv3-drop-obsolete-defconfig-options.patch \
+                        file://rdv3r1-trace-early-cpu-bringup.patch"
 
 # sbsa-ref KMACHINE
 #

@@ -1,0 +1,25 @@
+Subject: [PATCH] Platform/Sgi: fix RdV3R1 SoC expansion SMMU index
+
+RdV3R1 has three IO virtualization blocks per chip. The SoC expansion
+block is the third, but its index defaults to zero. That makes the
+generated IORT advertise the same SMMU base twice on each chip and the
+second Linux probe fails with -EBUSY. Place it at index two.
+
+Upstream-Status: Pending
+Signed-off-by: Jon Mason <jon.mason@arm.com>
+---
+ Platform/ARM/SgiPkg/RdV3R1/RdV3R1.dsc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Platform/ARM/SgiPkg/RdV3R1/RdV3R1.dsc b/Platform/ARM/SgiPkg/RdV3R1/RdV3R1.dsc
+index 5e4585107da0..3e8a00d1d914 100644
+--- a/Platform/ARM/SgiPkg/RdV3R1/RdV3R1.dsc
++++ b/Platform/ARM/SgiPkg/RdV3R1/RdV3R1.dsc
+@@ -56,6 +56,7 @@
+ 
+   # IO virtualization block
+   gArmSgiTokenSpaceGuid.PcdIoVirtBlkCountPerChip|3
++  gArmSgiTokenSpaceGuid.PcdIoVirtSocExpBlk0Idx|2
+ 
+ ################################################################################
+ #

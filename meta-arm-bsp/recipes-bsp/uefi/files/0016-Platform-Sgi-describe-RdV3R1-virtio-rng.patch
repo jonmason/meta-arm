@@ -1,0 +1,47 @@
+Subject: [PATCH] Platform/Sgi: describe RdV3R1 virtio RNG to ACPI
+
+The RdV3R1 model exposes a virtio RNG when enabled, but its ACPI table
+module does not include the RNG SSDT. Set the MMIO resources and include
+the table so Linux can enumerate the device.
+
+Upstream-Status: Pending
+Signed-off-by: Jon Mason <jon.mason@arm.com>
+---
+diff --git a/Platform/ARM/SgiPkg/AcpiTables/RdV3R1AcpiTables.inf b/Platform/ARM/SgiPkg/AcpiTables/RdV3R1AcpiTables.inf
+index 1a6301849ab8..29c690e13764 100644
+--- a/Platform/ARM/SgiPkg/AcpiTables/RdV3R1AcpiTables.inf
++++ b/Platform/ARM/SgiPkg/AcpiTables/RdV3R1AcpiTables.inf
+@@ -23,6 +23,7 @@
+   RdV3R1/Srat.aslc
+   Spcr.aslc
+   SsdtRos.asl
++  SsdtRosVirtioRng.asl
+ 
+ [Packages]
+   ArmPkg/ArmPkg.dec
+@@ -75,6 +76,9 @@
+   gArmSgiTokenSpaceGuid.PcdVirtioNetBaseAddress
+   gArmSgiTokenSpaceGuid.PcdVirtioNetSize
+   gArmSgiTokenSpaceGuid.PcdVirtioNetInterrupt
++  gArmSgiTokenSpaceGuid.PcdVirtioRngBaseAddress
++  gArmSgiTokenSpaceGuid.PcdVirtioRngSize
++  gArmSgiTokenSpaceGuid.PcdVirtioRngInterrupt
+   gArmSgiTokenSpaceGuid.PcdWdogWS0Gsiv
+   gArmSgiTokenSpaceGuid.PcdWdogWS1Gsiv
+ 
+diff --git a/Platform/ARM/SgiPkg/SgiMemoryMap4.dsc.inc b/Platform/ARM/SgiPkg/SgiMemoryMap4.dsc.inc
+index e1854ce3a32e..27e3d88ac61a 100644
+--- a/Platform/ARM/SgiPkg/SgiMemoryMap4.dsc.inc
++++ b/Platform/ARM/SgiPkg/SgiMemoryMap4.dsc.inc
+@@ -16,6 +16,11 @@
+   gArmSgiTokenSpaceGuid.PcdVirtioBlkSize|0x10000
+   gArmSgiTokenSpaceGuid.PcdVirtioBlkInterrupt|184
+ 
++  # Virtio RNG
++  gArmSgiTokenSpaceGuid.PcdVirtioRngBaseAddress|0x0C140000
++  gArmSgiTokenSpaceGuid.PcdVirtioRngSize|0x10000
++  gArmSgiTokenSpaceGuid.PcdVirtioRngInterrupt|188
++
+   # GPIO controller
+   gArmSgiTokenSpaceGuid.PcdGpioController0BaseAddress|0x0C1D0000
+   gArmSgiTokenSpaceGuid.PcdGpioController0Size|0x00010000
