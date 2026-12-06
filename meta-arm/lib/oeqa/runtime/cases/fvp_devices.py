@@ -110,6 +110,52 @@ class FvpDevicesTest(OERuntimeTestCase):
                 self.enable_cpu(i)
 
     @OETestDepends(['ssh.SSHTest.test_ssh'])
+    @skipIfNotInDataVar('TEST_FVP_DEVICES', 'cpu_late_start',
+                        'cpu_late_start not included in BSP tests')
+    def test_cpu_late_start(self):
+        last_cpu = int(self.td['TEST_FVP_CPU_LATE_LAST'])
+
+        self.run_cmd('for mask in present possible online offline; do '
+                     'printf "%s: " "$mask"; '
+                     'cat "/sys/devices/system/cpu/$mask"; done')
+        self.target.run(f'ls -d /sys/devices/system/cpu/cpu{last_cpu}/node*; '
+                        f'cat /sys/devices/system/cpu/cpu{last_cpu}/topology/'
+                        'physical_package_id')
+        for cpu in range(1, last_cpu + 1):
+            cpu_online = f'/sys/devices/system/cpu/cpu{cpu}/online'
+            _, online = self.run_cmd(f'cat "{cpu_online}"')
+            if online.strip() == '1':
+                continue
+
+            try:
+                status, output = self.target.run(f'echo 1 > "{cpu_online}"',
+                                                 timeout=120)
+            except AssertionError as error:
+                self.fail(f'CPU {cpu} late startup lost SSH: {error}')
+            self.assertEqual(status, 0,
+                             f'CPU {cpu} did not start after boot: {output}')
+
+            _, online = self.run_cmd(f'cat "{cpu_online}"')
+            self.assertEqual(online.strip(), '1',
+                             f'CPU {cpu} remained offline after startup')
+
+        self.run_cmd('dmesg | tail -n 80')
+
+    @OETestDepends(['ssh.SSHTest.test_ssh'])
+    @skipIfNotInDataVar('TEST_FVP_DEVICES', 'cpu_online',
+                        'cpu_online not included in BSP tests')
+    def test_cpu_online(self):
+        _, possible = self.run_cmd('cat /sys/devices/system/cpu/possible')
+        _, online = self.run_cmd('cat /sys/devices/system/cpu/online')
+        expected = self.td.get('TEST_FVP_CPU_POSSIBLE')
+        if expected:
+            self.assertEqual(possible.strip(), expected,
+                             'Unexpected number of possible CPUs')
+        expected_online = self.td.get('TEST_FVP_CPU_ONLINE', possible.strip())
+        self.assertEqual(online.strip(), expected_online,
+                         'Unexpected CPUs online')
+
+    @OETestDepends(['ssh.SSHTest.test_ssh'])
     @skipIfNotInDataVar('TEST_FVP_DEVICES', 'rtc',
                         'rtc device not included in BSP tests')
     def test_rtc(self):

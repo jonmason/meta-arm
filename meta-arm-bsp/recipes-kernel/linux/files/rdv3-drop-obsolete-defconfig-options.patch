@@ -1,0 +1,41 @@
+From: Jon Mason <jdmason@kudzu.us>
+Subject: [PATCH] arm64: defconfig: drop obsolete options for RDV3
+
+The current linux-yocto arm64 defconfig requests three symbols that no
+longer exist in the kernel. Remove them to keep RDV3 kernel config checks
+clean without changing the enabled configuration.
+
+Upstream-Status: Pending
+
+Signed-off-by: Jon Mason <jdmason@kudzu.us>
+---
+ arch/arm64/configs/defconfig | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/arch/arm64/configs/defconfig b/arch/arm64/configs/defconfig
+--- a/arch/arm64/configs/defconfig
++++ b/arch/arm64/configs/defconfig
+@@ -421,7 +421,6 @@
+ # CONFIG_NET_VENDOR_NETRONOME is not set
+ # CONFIG_NET_VENDOR_NVIDIA is not set
+ # CONFIG_NET_VENDOR_OKI is not set
+-# CONFIG_NET_VENDOR_PACKET_ENGINES is not set
+ # CONFIG_NET_VENDOR_QLOGIC is not set
+ # CONFIG_NET_VENDOR_BROCADE is not set
+ CONFIG_QCOM_EMAC=m
+@@ -1849,7 +1848,6 @@
+ CONFIG_MUX_GPIO=m
+ CONFIG_MUX_MMIO=y
+ CONFIG_SLIMBUS=m
+-CONFIG_SLIM_QCOM_CTRL=m
+ CONFIG_SLIM_QCOM_NGD_CTRL=m
+ CONFIG_INTERCONNECT=y
+ CONFIG_INTERCONNECT_IMX=y
+@@ -1917,7 +1915,6 @@
+ CONFIG_PSTORE_RAM=m
+ CONFIG_NFS_FS=y
+ CONFIG_NFS_V4=y
+-CONFIG_NFS_V4_1=y
+ CONFIG_NFS_V4_2=y
+ CONFIG_ROOT_NFS=y
+ CONFIG_9P_FS=m

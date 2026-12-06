@@ -1,0 +1,79 @@
+From: Jon Mason <jdmason@kudzu.us>
+Subject: [PATCH] arm64: trace RDV3R1 early CPU bringup
+
+The RDV3R1 FVP sometimes stops while bringing up secondary CPUs during
+early boot, although all CPUs can be brought online after boot. Log the
+CPU hotplug and arm64 boot stages to identify where it stops.
+
+Upstream-Status: Inappropriate [temporary diagnostic]
+
+Signed-off-by: Jon Mason <jdmason@kudzu.us>
+---
+ arch/arm64/kernel/smp.c | 6 ++++++
+ kernel/cpu.c            | 7 ++++++-
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/kernel/smp.c b/arch/arm64/kernel/smp.c
+--- a/arch/arm64/kernel/smp.c
++++ b/arch/arm64/kernel/smp.c
+@@ -121,7 +121,9 @@ int __cpu_up(unsigned int cpu, struct task_struct *idle)
+ 	update_cpu_boot_status(CPU_MMU_OFF);
+ 
+ 	/* Now bring the CPU into our world */
++	pr_info("CPU%u: early boot: calling boot_secondary\n", cpu);
+ 	ret = boot_secondary(cpu, idle);
++	pr_info("CPU%u: early boot: boot_secondary returned %d\n", cpu, ret);
+ 	if (ret) {
+ 		if (ret != -EPERM)
+ 			pr_err("CPU%u: failed to boot: %d\n", cpu, ret);
+@@ -134,6 +136,7 @@ int __cpu_up(unsigned int cpu, struct task_struct *idle)
+ 	 * CPU was successfully started, wait for it to come online or
+ 	 * time out.
+ 	 */
++	pr_info("CPU%u: early boot: waiting for online\n", cpu);
+ 	wait_for_completion_timeout(&cpu_running,
+ 				    msecs_to_jiffies(5000));
+ 	if (cpu_online(cpu))
+@@ -199,6 +202,7 @@ asmlinkage notrace void secondary_start_kernel(void)
+ 	struct mm_struct *mm = &init_mm;
+ 	const struct cpu_operations *ops;
+ 	unsigned int cpu = smp_processor_id();
++	pr_info("CPU%u: secondary C entered\n", cpu);
+ 
+ 	/*
+ 	 * All kernel threads share the same mm context; grab a
+@@ -210,6 +214,7 @@ asmlinkage notrace void secondary_start_kernel(void)
+ 	 * point to zero page to avoid speculatively fetching new entries.
+ 	 */
+ 	cpu_uninstall_idmap();
++	pr_info("CPU%u: secondary idmap removed\n", cpu);
+ 
+ 	if (system_uses_irq_prio_masking())
+ 		init_gic_priority_masking();
+@@ -225,6 +230,7 @@ asmlinkage notrace void secondary_start_kernel(void)
+ 	 * fail to come online.
+ 	 */
+ 	check_local_cpu_capabilities();
++	pr_info("CPU%u: secondary capabilities checked\n", cpu);
+ 
+ 	ops = get_cpu_ops(cpu);
+ 	if (ops->cpu_postboot)
+diff --git a/kernel/cpu.c b/kernel/cpu.c
+--- a/kernel/cpu.c
++++ b/kernel/cpu.c
+@@ -1767,9 +1767,14 @@ static void __init cpuhp_bringup_mask(const struct cpumask *mask, unsigned int ncpus,
+ 	unsigned int cpu;
+ 
+ 	for_each_cpu(cpu, mask) {
+ 		struct cpuhp_cpu_state *st = per_cpu_ptr(&cpuhp_state, cpu);
++		int ret;
+ 
+-		if (cpu_up(cpu, target) && can_rollback_cpu(st)) {
++		pr_info("CPU%u: early bringup target %d: start\n", cpu, target);
++		ret = cpu_up(cpu, target);
++		pr_info("CPU%u: early bringup target %d: returned %d\n",
++			cpu, target, ret);
++		if (ret && can_rollback_cpu(st)) {
+ 			/*
+ 			 * If this failed then cpu_up() might have only
+ 			 * rolled back to CPUHP_BP_KICK_AP for the final
