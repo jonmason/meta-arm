@@ -1,7 +1,6 @@
 TFM_PLATFORM = "arm/rse/neoverse_rd/rdv3"
 TFM_DEBUG = "1"
 EXTRA_OECMAKE += "-DTFM_PLATFORM_VARIANT=0"
-DEPENDS += "python3-networkx-native"
 
 SRC_URI_TRUSTED_FIRMWARE_M = "git://gitlab.arm.com/infra-solutions/reference-design/platsw/trusted-firmware-m.git;protocol=https"
 # Match the RD-INFRA-2025.07.03 software release.
@@ -23,3 +22,4 @@ SRCREV_qcbor = "92d3f89030baff4af7be8396c563e6c8ef263622"
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 SRC_URI += "file://0001-Workaround-GCC15-compile-errors.patch"
 SRC_URI += "file://0002-Use-software-PSA-crypto-for-RDV3-BL2.patch"
+SRC_URI += "file://0004-provisioning-Import-networkx-only-for-multi-RSE.patch"

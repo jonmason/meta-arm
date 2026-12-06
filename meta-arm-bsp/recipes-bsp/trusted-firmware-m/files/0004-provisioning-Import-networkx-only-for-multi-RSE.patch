@@ -1,0 +1,23 @@
+From 6bc715a9e2e453170a24f282876da0f6ec80c32f Mon Sep 17 00:00:00 2001
+From: Jon Mason <jon.mason@arm.com>
+Date: Sun, 6 Dec 2026 12:00:00 -0500
+Subject: [PATCH] provisioning: Import networkx only for multi-RSE systems
+
+The single-RSE provisioning bundle does not use a topology graph, but
+the unconditional import requires networkx even for that configuration.
+Import it only when a multi-RSE topology file is provided so single-RSE
+platforms can build without the dependency.
+
+Upstream-Status: Pending
+Signed-off-by: Jon Mason <jon.mason@arm.com>
+---
+ platform/ext/target/arm/rse/common/provisioning/bundle_dm/create_dm_provisioning_bundle.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/platform/ext/target/arm/rse/common/provisioning/bundle_dm/create_dm_provisioning_bundle.py b/platform/ext/target/arm/rse/common/provisioning/bundle_dm/create_dm_provisioning_bundle.py
+--- a/platform/ext/target/arm/rse/common/provisioning/bundle_dm/create_dm_provisioning_bundle.py
++++ b/platform/ext/target/arm/rse/common/provisioning/bundle_dm/create_dm_provisioning_bundle.py
+@@ -9 +8,0 @@
+-import networkx as nx
+@@ -113,0 +113 @@
++    import networkx as nx
