@@ -64,8 +64,8 @@ do_configure:prepend() {
     (cd ${S} && autoreconf -i || exit 1)
 }
 
-do_compile[noexec] = "1"
-do_install[noexec] = "1"
+do_compile[noexec] = True
+do_install[noexec] = True
 
 # We need the kernel to create an image
 do_deploy[depends] += "virtual/kernel:do_deploy"

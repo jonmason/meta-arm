@@ -38,7 +38,7 @@ COMPATIBLE_MACHINE ?= "invalid"
 export CFLAGS = "${DEBUG_PREFIX_MAP}"
 export ASMFLAGS = "${DEBUG_PREFIX_MAP}"
 
-LDFLAGS[unexport] = "1"
+LDFLAGS[unexport] = True
 
 EXTRA_OECMAKE = "-D CMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} \
                  -D SCP_LOG_LEVEL=${SCP_LOG_LEVEL} \

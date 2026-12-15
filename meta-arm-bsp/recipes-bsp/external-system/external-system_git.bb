@@ -22,7 +22,7 @@ PRODUCT = "corstone-1000"
 
 B = "${WORKDIR}/build"
 
-LDFLAGS[unexport] = "1"
+LDFLAGS[unexport] = True
 
 do_compile() {
     oe_runmake -C ${S} V=y \
