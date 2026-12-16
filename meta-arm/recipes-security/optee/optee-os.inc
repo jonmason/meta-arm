@@ -92,4 +92,4 @@ FILES:${PN}-ta = "${nonarch_base_libdir}/optee_armtz/*"
 # note: "textrel" is not triggered on all archs
 INSANE_SKIP:${PN} = "textrel"
 INSANE_SKIP:${PN}-dev = "staticdev"
-INHIBIT_PACKAGE_STRIP = "1"
+INHIBIT_PACKAGE_STRIP = True

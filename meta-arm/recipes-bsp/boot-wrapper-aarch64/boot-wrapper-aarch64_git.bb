@@ -7,7 +7,7 @@ SRC_URI = "git://git.kernel.org/pub/scm/linux/kernel/git/mark/boot-wrapper-aarch
 SRCREV = "b621b157b42f1fe398520cf499db88aa654c78e2"
 
 # boot-wrapper doesn't make releases
-UPSTREAM_CHECK_COMMITS = "1"
+UPSTREAM_CHECK_COMMITS = True
 
 PV = "0+git"
 
