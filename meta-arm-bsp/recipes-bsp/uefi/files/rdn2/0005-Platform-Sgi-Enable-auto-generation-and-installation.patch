@@ -29,7 +29,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  create mode 100644 Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.h
 
 diff --git a/Platform/ARM/SgiPkg/AcpiTables/RdN2AcpiTables.inf b/Platform/ARM/SgiPkg/AcpiTables/RdN2AcpiTables.inf
-index a34d1191d4..776b2af400 100644
+index a34d1191d44c..776b2af40070 100644
 --- a/Platform/ARM/SgiPkg/AcpiTables/RdN2AcpiTables.inf
 +++ b/Platform/ARM/SgiPkg/AcpiTables/RdN2AcpiTables.inf
 @@ -18,8 +18,6 @@
@@ -42,7 +42,7 @@ index a34d1191d4..776b2af400 100644
    RdN2/Madt.aslc
    RdN2/Pptt.aslc
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c
-index 096ee3c22c..e7b3916cd1 100644
+index 096ee3c22ce9..e7b3916cd16f 100644
 --- a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c
 @@ -19,6 +19,7 @@
@@ -79,7 +79,7 @@ index 096ee3c22c..e7b3916cd1 100644
  
      Status = GenerateAndInstallIortTable(IoBlockList);
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
-index d3b34b5fba..7d909c2bcb 100644
+index d3b34b5fba2e..7d909c2bcbf3 100644
 --- a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
 @@ -15,6 +15,7 @@
@@ -92,7 +92,7 @@ index d3b34b5fba..7d909c2bcb 100644
  [Packages]
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.c b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.c
 new file mode 100644
-index 0000000000..873f725255
+index 000000000000..873f725255eb
 --- /dev/null
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.c
 @@ -0,0 +1,158 @@
@@ -256,7 +256,7 @@ index 0000000000..873f725255
 +}
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.h b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.h
 new file mode 100644
-index 0000000000..f85ed4f551
+index 000000000000..f85ed4f551d6
 --- /dev/null
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieMcfgTableGenerator.h
 @@ -0,0 +1,21 @@

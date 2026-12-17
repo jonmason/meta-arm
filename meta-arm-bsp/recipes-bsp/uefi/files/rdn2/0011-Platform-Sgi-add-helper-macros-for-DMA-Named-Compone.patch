@@ -47,7 +47,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  2 files changed, 105 insertions(+), 2 deletions(-)
 
 diff --git a/Platform/ARM/SgiPkg/Include/IoVirtSoCExp.h b/Platform/ARM/SgiPkg/Include/IoVirtSoCExp.h
-index ab20f7b141..1c76d897fd 100644
+index ab20f7b1413b..1c76d897fdcf 100644
 --- a/Platform/ARM/SgiPkg/Include/IoVirtSoCExp.h
 +++ b/Platform/ARM/SgiPkg/Include/IoVirtSoCExp.h
 @@ -1,5 +1,5 @@
@@ -162,7 +162,7 @@ index ab20f7b141..1c76d897fd 100644
 +    },                                                                         \
 +  }
 diff --git a/Platform/ARM/SgiPkg/SgiMemoryMap2.dsc.inc b/Platform/ARM/SgiPkg/SgiMemoryMap2.dsc.inc
-index 675bde8352..6c1bbc9b51 100644
+index 675bde83529a..6c1bbc9b51b5 100644
 --- a/Platform/ARM/SgiPkg/SgiMemoryMap2.dsc.inc
 +++ b/Platform/ARM/SgiPkg/SgiMemoryMap2.dsc.inc
 @@ -73,6 +73,10 @@

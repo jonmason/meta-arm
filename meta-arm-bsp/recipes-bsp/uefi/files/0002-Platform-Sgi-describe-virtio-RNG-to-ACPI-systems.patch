@@ -1,4 +1,4 @@
-From df33fcaee6639485c6d1d4dd3e952524389dd456 Mon Sep 17 00:00:00 2001
+From 637992bca0903f6b749167e2b5ce401d2d729e95 Mon Sep 17 00:00:00 2001
 From: Jon Mason <jon.mason@arm.com>
 Date: Thu, 10 Dec 2026 17:31:52 +0000
 Subject: [PATCH] Platform/Sgi: describe virtio RNG to ACPI systems

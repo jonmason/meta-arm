@@ -11,7 +11,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  1 file changed, 1 deletion(-)
 
 diff --git a/Platform/ARM/SgiPkg/AcpiTables/SsdtEvents.asl b/Platform/ARM/SgiPkg/AcpiTables/SsdtEvents.asl
-index 58efe62c93..61489513f6 100644
+index 58efe62c93ea..61489513f61b 100644
 --- a/Platform/ARM/SgiPkg/AcpiTables/SsdtEvents.asl
 +++ b/Platform/ARM/SgiPkg/AcpiTables/SsdtEvents.asl
 @@ -56,7 +56,6 @@ DefinitionBlock("SsdtEvent.aml", "SSDT", 2, "ARMLTD", "ARMSGI", EFI_ACPI_ARM_OEM

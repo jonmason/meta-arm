@@ -28,7 +28,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  6 files changed, 290 insertions(+), 4 deletions(-)
 
 diff --git a/Platform/ARM/SgiPkg/Include/SgiPlatform.h b/Platform/ARM/SgiPkg/Include/SgiPlatform.h
-index 3465001e2e..8497f92615 100644
+index 3465001e2e0b..8497f92615f2 100644
 --- a/Platform/ARM/SgiPkg/Include/SgiPlatform.h
 +++ b/Platform/ARM/SgiPkg/Include/SgiPlatform.h
 @@ -90,6 +90,48 @@
@@ -81,7 +81,7 @@ index 3465001e2e..8497f92615 100644
  typedef struct {
    UINTN  PlatformId;
 diff --git a/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c b/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c
-index e53aab58f8..4bb236dc6e 100644
+index e53aab58f829..4bb236dc6e46 100644
 --- a/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c
 +++ b/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c
 @@ -8,19 +8,25 @@
@@ -343,7 +343,7 @@ index e53aab58f8..4bb236dc6e 100644
  
  /**
 diff --git a/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.inf b/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.inf
-index 2ab66c982b..e10cd46bd0 100644
+index 2ab66c982b38..e10cd46bd0c8 100644
 --- a/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.inf
 +++ b/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.inf
 @@ -30,11 +30,14 @@
@@ -371,7 +371,7 @@ index 2ab66c982b..e10cd46bd0 100644
  [Depex]
    gEfiCpuIo2ProtocolGuid
 diff --git a/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPei.inf b/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPei.inf
-index 407160c075..45165ecbbd 100644
+index 407160c07563..45165ecbbdf0 100644
 --- a/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPei.inf
 +++ b/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPei.inf
 @@ -26,6 +26,7 @@
@@ -383,7 +383,7 @@ index 407160c075..45165ecbbd 100644
  [Ppis]
    gNtFwConfigDtInfoPpiGuid
 diff --git a/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPeim.c b/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPeim.c
-index 55f028d5c7..aea9d3b078 100644
+index 55f028d5c765..aea9d3b0782b 100644
 --- a/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPeim.c
 +++ b/Platform/ARM/SgiPkg/Library/SgiPlatformPei/SgiPlatformPeim.c
 @@ -38,6 +38,9 @@ GetSgiSystemId (
@@ -424,7 +424,7 @@ index 55f028d5c7..aea9d3b078 100644
  }
  
 diff --git a/Platform/ARM/SgiPkg/SgiPlatform.dec b/Platform/ARM/SgiPkg/SgiPlatform.dec
-index ecfe2684e4..5a3fbe94ef 100644
+index ecfe2684e4cd..5a3fbe94ef0b 100644
 --- a/Platform/ARM/SgiPkg/SgiPlatform.dec
 +++ b/Platform/ARM/SgiPkg/SgiPlatform.dec
 @@ -25,8 +25,9 @@

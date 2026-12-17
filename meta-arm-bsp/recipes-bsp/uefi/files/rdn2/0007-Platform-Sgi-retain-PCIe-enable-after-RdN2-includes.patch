@@ -20,7 +20,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  4 files changed, 8 insertions(+)
 
 diff --git a/Platform/ARM/SgiPkg/RdN2/RdN2.dsc b/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
-index 72d58d8089..611d4f0370 100644
+index 72d58d808903..611d4f03708e 100644
 --- a/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
 @@ -31,6 +31,8 @@ DEFINE PCIE_ENABLE             = TRUE
@@ -33,7 +33,7 @@ index 72d58d8089..611d4f0370 100644
  #
  # Pcd Section - list of all EDK II PCD Entries defined by this Platform
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc b/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
-index 72c68d93d0..4da6586d60 100644
+index 72c68d93d007..4da6586d60e2 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
 @@ -36,6 +36,8 @@ DEFINE PCIE_ENABLE             = TRUE
@@ -46,7 +46,7 @@ index 72c68d93d0..4da6586d60 100644
  #
  # Pcd Section - list of all EDK II PCD Entries defined by this Platform
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc b/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
-index 3b58c657d0..8e0d8169bf 100644
+index 3b58c657d095..8e0d8169bfea 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
 @@ -31,6 +31,8 @@ DEFINE PCIE_ENABLE             = TRUE
@@ -59,7 +59,7 @@ index 3b58c657d0..8e0d8169bf 100644
  #
  # Pcd Section - list of all EDK II PCD Entries defined by this Platform
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc b/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc
-index c780280dbc..20e1a24c57 100644
+index c780280dbc51..20e1a24c5754 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc
 @@ -31,6 +31,8 @@ DEFINE PCIE_ENABLE             = TRUE

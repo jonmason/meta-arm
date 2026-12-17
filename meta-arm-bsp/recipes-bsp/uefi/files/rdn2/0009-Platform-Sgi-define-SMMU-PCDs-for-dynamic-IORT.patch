@@ -19,7 +19,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  1 file changed, 5 insertions(+)
 
 diff --git a/Platform/ARM/SgiPkg/SgiPlatform.dec b/Platform/ARM/SgiPkg/SgiPlatform.dec
-index ca995934b3..8662746013 100644
+index ca995934b338..8662746013a4 100644
 --- a/Platform/ARM/SgiPkg/SgiPlatform.dec
 +++ b/Platform/ARM/SgiPkg/SgiPlatform.dec
 @@ -88,6 +88,11 @@

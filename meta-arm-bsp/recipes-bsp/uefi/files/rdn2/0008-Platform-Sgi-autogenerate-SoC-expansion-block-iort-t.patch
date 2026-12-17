@@ -26,7 +26,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  6 files changed, 228 insertions(+), 12 deletions(-)
 
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
-index 7d909c2bcb..577b09abee 100644
+index 7d909c2bcbf3..577b09abee0a 100644
 --- a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
 @@ -41,11 +41,20 @@
@@ -51,7 +51,7 @@ index 7d909c2bcb..577b09abee 100644
  [Protocols]
    gEfiAcpiTableProtocolGuid          ## CONSUMES
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c
-index 97885c733a..33bb515074 100644
+index 97885c733a6e..33bb51507436 100644
 --- a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c
 @@ -20,10 +20,15 @@
@@ -377,7 +377,7 @@ index 97885c733a..33bb515074 100644
  
    Status = gBS->LocateProtocol (
 diff --git a/Platform/ARM/SgiPkg/RdN2/RdN2.dsc b/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
-index 611d4f0370..c13cc6b5cb 100644
+index 611d4f03708e..c13cc6b5cb24 100644
 --- a/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
 @@ -49,6 +49,10 @@ DEFINE PCIE_ENABLE             = TRUE
@@ -392,7 +392,7 @@ index 611d4f0370..c13cc6b5cb 100644
  #
  # Components Section - list of all EDK II Modules needed by this Platform
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc b/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
-index 4da6586d60..59488feea2 100644
+index 4da6586d60e2..59488feea27e 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
 @@ -54,6 +54,11 @@ DEFINE PCIE_ENABLE             = TRUE
@@ -408,7 +408,7 @@ index 4da6586d60..59488feea2 100644
  #
  # Components Section - list of all EDK II Modules needed by this Platform
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc b/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
-index 8e0d8169bf..8291dc3865 100644
+index 8e0d8169bfea..8291dc386514 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
 @@ -52,6 +52,11 @@ DEFINE PCIE_ENABLE             = TRUE
@@ -424,7 +424,7 @@ index 8e0d8169bf..8291dc3865 100644
  #
  # Components Section - list of all EDK II Modules needed by this Platform
 diff --git a/Platform/ARM/SgiPkg/SgiPlatform.dec b/Platform/ARM/SgiPkg/SgiPlatform.dec
-index 5a3fbe94ef..ca995934b3 100644
+index 5a3fbe94ef0b..ca995934b338 100644
 --- a/Platform/ARM/SgiPkg/SgiPlatform.dec
 +++ b/Platform/ARM/SgiPkg/SgiPlatform.dec
 @@ -117,5 +117,12 @@

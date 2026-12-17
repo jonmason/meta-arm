@@ -1,4 +1,4 @@
-From fc145dfe7f73db7ccdadf0ffdba69cbfa935f957 Mon Sep 17 00:00:00 2001
+From ea67957a37e30c83c9c91301b671ea814b64f76f Mon Sep 17 00:00:00 2001
 From: Jon Mason <jon.mason@arm.com>
 Date: Thu, 10 Dec 2026 17:31:52 +0000
 Subject: [PATCH] Platform/Sgi: describe the virtio-net MMIO window

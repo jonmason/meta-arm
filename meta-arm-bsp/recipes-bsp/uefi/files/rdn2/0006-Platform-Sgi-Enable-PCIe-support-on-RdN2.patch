@@ -19,7 +19,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  4 files changed, 8 insertions(+)
 
 diff --git a/Platform/ARM/SgiPkg/RdN2/RdN2.dsc b/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
-index 7bc9a8186b..72d58d8089 100644
+index 7bc9a8186b8d..72d58d808903 100644
 --- a/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2/RdN2.dsc
 @@ -22,6 +22,8 @@
@@ -32,7 +32,7 @@ index 7bc9a8186b..72d58d8089 100644
  !include MdePkg/MdeLibs.dsc.inc
  
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc b/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
-index a9a91494b4..72c68d93d0 100644
+index a9a91494b4d9..72c68d93d007 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg1/RdN2Cfg1.dsc
 @@ -24,6 +24,8 @@
@@ -45,7 +45,7 @@ index a9a91494b4..72c68d93d0 100644
  !include MdePkg/MdeLibs.dsc.inc
  
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc b/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
-index a52966b30c..3b58c657d0 100644
+index a52966b30cca..3b58c657d095 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg2/RdN2Cfg2.dsc
 @@ -22,6 +22,8 @@
@@ -58,7 +58,7 @@ index a52966b30c..3b58c657d0 100644
  !include MdePkg/MdeLibs.dsc.inc
  
 diff --git a/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc b/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc
-index 94fe46b8d4..c780280dbc 100644
+index 94fe46b8d477..c780280dbc51 100644
 --- a/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc
 +++ b/Platform/ARM/SgiPkg/RdN2Cfg3/RdN2Cfg3.dsc
 @@ -22,6 +22,8 @@

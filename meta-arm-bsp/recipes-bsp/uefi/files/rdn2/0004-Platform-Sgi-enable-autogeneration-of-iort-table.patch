@@ -23,7 +23,7 @@ Signed-off-by: Jon Mason <jon.mason@arm.com>
  create mode 100644 Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.h
 
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c
-index 9d684492b0..096ee3c22c 100644
+index 9d684492b02b..096ee3c22ce9 100644
 --- a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.c
 @@ -18,6 +18,7 @@
@@ -47,7 +47,7 @@ index 9d684492b0..096ee3c22c 100644
  
    return EFI_SUCCESS;
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
-index 6f4c381231..d3b34b5fba 100644
+index 6f4c38123136..d3b34b5fba2e 100644
 --- a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieAcpiTableGeneratorLib.inf
 @@ -14,6 +14,7 @@
@@ -76,7 +76,7 @@ index 6f4c381231..d3b34b5fba 100644
  
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c
 new file mode 100644
-index 0000000000..97885c733a
+index 000000000000..97885c733a6e
 --- /dev/null
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.c
 @@ -0,0 +1,495 @@
@@ -577,7 +577,7 @@ index 0000000000..97885c733a
 +}
 diff --git a/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.h b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.h
 new file mode 100644
-index 0000000000..e5bb3225a3
+index 000000000000..e5bb3225a3ef
 --- /dev/null
 +++ b/Platform/ARM/SgiPkg/Library/PcieAcpiTableGeneratorLib/PcieIortGenerator.h
 @@ -0,0 +1,22 @@
