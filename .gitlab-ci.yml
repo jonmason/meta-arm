@@ -336,6 +336,8 @@ sbsa-ref:
     matrix:
       - TOOLCHAINS: [gcc, clang]
         TESTING: testimage
+      - BOOTLOADER: u-boot
+        TESTING: testimage
       - DISTRO: poky-altcfg
         TESTING: testimage
       - KERNEL: linux-yocto-dev
