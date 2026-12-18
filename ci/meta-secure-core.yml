@@ -10,6 +10,10 @@ repos:
       meta-secure-core-common:
       meta-signing-key:
       meta-efi-secure-boot:
+    patches:
+      bools:
+        repo: meta-arm
+        path: meta-secure-core.patch
 
 local_conf_header:
   meta-secure-core:
