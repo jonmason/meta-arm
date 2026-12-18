@@ -10,4 +10,7 @@ repos:
       meta-secure-core-common:
       meta-signing-key:
       meta-efi-secure-boot:
-      
+
+local_conf_header:
+  meta-secure-core:
+    OE_FRAGMENTS += "meta-signing-key/signing-defaults"
