@@ -13,6 +13,6 @@ target:
 
 local_conf_header:
   testimage_network: |
-    # QEMU boots firmware instead of a kernel, so put the network argument
-    # in the EFI disk for testimage.
+    # Both EDK2 and U-Boot load the kernel from the EFI disk. Put the
+    # network argument there for testimage.
     EFI_DISK_BOOT_ARGS:append = " ip=dhcp"
