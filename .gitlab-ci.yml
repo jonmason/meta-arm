@@ -338,6 +338,9 @@ sbsa-ref:
         TESTING: testimage
       - BOOTLOADER: u-boot
         TESTING: testimage
+      - BOOTLOADER: u-boot
+        OPTEE: sbsa-ref-optee
+        TESTING: testimage
       - DISTRO: poky-altcfg
         TESTING: testimage
       - KERNEL: linux-yocto-dev
