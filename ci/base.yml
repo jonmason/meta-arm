@@ -39,6 +39,7 @@ local_conf_header:
   base: |
     CONF_VERSION = "2"
     BB_SERVER_TIMEOUT = "300"
+    CONNECTIVITY_CHECK_URIS = ""
     INHERIT += "rm_work"
   extrapackages: |
     CORE_IMAGE_EXTRA_INSTALL += "perf"

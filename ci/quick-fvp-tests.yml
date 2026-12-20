@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siemens/kas/master/kas/schema-kas.json
+
+header:
+  version: 14
+
+# A Quick FVP test checks boot without running the broader runtime suite.
+local_conf_header:
+  quick_fvp_tests: |
+    TEST_SUITES = "fvp_boot"

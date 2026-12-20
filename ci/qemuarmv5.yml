@@ -6,3 +6,8 @@ header:
     - ci/base.yml
 
 machine: qemuarmv5
+
+local_conf_header:
+  compiler-rt-armv5: |
+    # LLVM's optimized FP assembly requires instructions newer than ARMv5.
+    EXTRA_OECMAKE:append:toolchain-clang:pn-compiler-rt = " -DCOMPILER_RT_ARM_OPTIMIZED_FP=OFF"

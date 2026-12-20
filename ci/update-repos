@@ -20,8 +20,11 @@ def repo_shortname(url):
             .replace('*', '.'))
 
 repositories = (
-    "https://git.yoctoproject.org/poky",
+    "https://git.openembedded.org/bitbake",
+    "https://git.openembedded.org/openembedded-core",
+    "https://git.yoctoproject.org/meta-yocto",
     "https://git.openembedded.org/meta-openembedded",
+    "https://github.com/Wind-River/meta-secure-core.git",
 )
 
 if __name__ == "__main__":
@@ -42,7 +45,11 @@ if __name__ == "__main__":
         if repodir.exists():
             try:
                 print("Updating %s..." % repo)
-                subprocess.run(["git", "-C", repodir, "-c", "gc.autoDetach=false", "fetch", repo], check=True)
+                subprocess.run([
+                    "git", "-C", repodir, "-c", "gc.autoDetach=false",
+                    "fetch", "--prune", "origin",
+                    "+refs/heads/*:refs/heads/*",
+                ], check=True)
             except subprocess.CalledProcessError as e:
                 print(e)
                 failed = True

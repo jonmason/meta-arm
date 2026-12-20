@@ -1,371 +1,159 @@
-image: ${MIRROR_GHCR}/siemens/kas/kas:5.5
+include:
+  - local: ci/pipeline-common.yml
 
-variables:
-  # These are needed as the k8s executor doesn't respect the container
-  # entrypoint by default
-  FF_KUBERNETES_HONOR_ENTRYPOINT: 1
-  FF_USE_LEGACY_KUBERNETES_EXECUTION_STRATEGY: 0
-  # The default value for KUBERNETES_CPU_REQUEST
-  CPU_REQUEST: ""
-  # The default machine tag for the build jobs
-  DEFAULT_TAG: ""
-  # The directory to use as the persistent cache (the root for DL_DIR,
-  # SSTATE_DIR, etc). The default is the build tree which will not be
-  # persistent, so this should be set in the runner.
-  CACHE_DIR: $CI_PROJECT_DIR
-  # The container mirror to use
-  MIRROR_GHCR: ghcr.io
-  # The list of extra Kas fragments to be used when building
-  EXTRA_KAS_FILES: ""
-  # Whether warnings should be fatal (0/1)
-  FATAL_WARNINGS: 0
-
-stages:
-  - prep
-  - build
-
-# Common job fragment to get a worker ready
-.setup:
-  tags:
-    - $DEFAULT_TAG
-  stage: build
-  interruptible: true
-  variables:
-    KUBERNETES_CPU_REQUEST: $CPU_REQUEST
-    KAS_WORK_DIR: $CI_PROJECT_DIR/work
-    KAS_BUILD_DIR: $KAS_WORK_DIR/build
-    # Set this in the environment to enable local repository caches
-    KAS_REPO_REF_DIR: ""
-    SSTATE_DIR: $CACHE_DIR/sstate
-    DL_DIR: $CACHE_DIR/downloads
-    BB_LOGCONFIG: $CI_PROJECT_DIR/ci/logging.yml
-    IMAGE_DIR: $KAS_BUILD_DIR/tmp/deploy/images
-  before_script:
-    - rm -rf $KAS_WORK_DIR
-    - mkdir --verbose --parents $KAS_WORK_DIR $KAS_REPO_REF_DIR $SSTATE_DIR $DL_DIR
-
-# Generalised fragment to do a Kas build
-.build:
-  extends: .setup
+workflow:
   rules:
-    # Don't run MR pipelines
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: never
-    # Don't run pipelines for tags
     - if: $CI_COMMIT_TAG
       when: never
-    # Don't run if BUILD_ENABLE_REGEX is set, but the job doesn't match the regex
-    - if: '$BUILD_ENABLE_REGEX != null && $CI_JOB_NAME !~ $BUILD_ENABLE_REGEX'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"
       when: never
-    # Allow the dev kernels to fail and not fail the overall build
-    - if: '$KERNEL == "linux-yocto-dev"'
-      allow_failure: true
-    # Catch all for everything else
-    - if: '$KERNEL != "linux-yocto-dev"'
-  script:
-    - |
-      KASFILES=$(./ci/jobs-to-kas "$CI_JOB_NAME" $EXTRA_KAS_FILES):lockfile.yml
-      echo KASFILES=$KASFILES
-      kas dump --update --force-checkout --resolve-refs --resolve-env $KASFILES
-      kas build $KASFILES
-      if [ $FATAL_WARNINGS -ne 0 ]; then
-        ./ci/check-warnings $KAS_BUILD_DIR/warnings.log
-      fi
-      kas shell ci/base.yml:lockfile.yml --command "$CI_PROJECT_DIR/ci/junit.sh $KAS_WORK_DIR/build"
-  artifacts:
-    name: "logs"
-    when: on_failure
-    expire_in: 1 week
-    paths:
-      - $KAS_BUILD_DIR/tmp*/work*/**/temp/log.do_*.*
-      - $KAS_BUILD_DIR/tmp*/work*/**/testimage/*
-    reports:
-      junit: $KAS_BUILD_DIR/tmp/log/oeqa/junit.xml
+    - if: $CI_COMMIT_BRANCH
 
-#
-# Prep stage, update repositories once.
-# Set the CI variable CI_CLEAN_REPOS=1 to refetch the respositories from scratch
-#
-update-repos:
+stages:
+  - Prepare
+  - Machine Tests
+  - Additional Checks
+
+# Fetch and lock repositories before generating the machine jobs.
+Update Repositories:
   extends: .setup
-  stage: prep
-  allow_failure:
-    exit_codes: 128
+  stage: Prepare
   script:
     - |
-      exit_code=0
-
-      # Dump the environment for reference
-      printenv
-
-      # Update the reference repositories if needed
       if [ -n "$KAS_REPO_REF_DIR" ]; then
-        flock --verbose --timeout 60 $KAS_REPO_REF_DIR --command ./ci/update-repos || exit_code=$?
-        # Exit now if that failed, unless the status was 128 (fetch failed)
-        test $exit_code != 0 -a $exit_code != 128 && exit 1
+        flock --verbose --timeout 60 "$KAS_REPO_REF_DIR" --command ./ci/update-repos || exit $?
       fi
-
-      # Only generate if doesn't already exist, to allow feature branches to drop one in.
       if test -f lockfile.yml; then
         echo Using existing lockfile.yml
       else
-        # Be sure that this is the complete list of layers being fetched
-        kas dump --lock --update ci/qemuarm64.yml:ci/meta-openembedded.yml:ci/clang.yml | tee lockfile.yml
+        kas dump --lock --update ci/qemuarm64.yml:ci/meta-openembedded.yml:ci/meta-secure-core.yml:ci/clang.yml > lockfile.yml
       fi
-      exit $exit_code
+      kas checkout --force-checkout ci/genericarm64.yml:lockfile.yml
+      mkdir -p machine-configs/core/meta/conf/machine machine-configs/meta-yocto/meta-yocto-bsp/conf/machine
+      cp "$KAS_WORK_DIR"/core/meta/conf/machine/qemuarm*.conf machine-configs/core/meta/conf/machine/
+      cp "$KAS_WORK_DIR"/meta-yocto/meta-yocto-bsp/conf/machine/genericarm64.conf machine-configs/meta-yocto/meta-yocto-bsp/conf/machine/
+      printf 'variables:\n  LOCKFILE_B64: "%s"\n' "$(base64 -w0 lockfile.yml)" > lockfile-ci.yml
   artifacts:
-    name: "lockfile"
+    name: lockfile
     when: always
     paths:
       - lockfile.yml
+      - lockfile-ci.yml
+      - machine-configs/
 
-#
-# Build stage, the actual build jobs
-#
-# Available options for building are (VIRT _must_ be last for ssh override)
-#  DISTRO: [poky, poky-altcfg, poky-tiny]
-#  KERNEL: [linux-yocto, linux-yocto-dev]
-#  TOOLCHAINS: [gcc, clang]
-#  TCLIBC: [glibc, musl]
-#  FIRMWARE: [u-boot, edk2]
-#  TS: [none, trusted-services]
-#  TESTING: testimage
-#  SECUREDEBUG: [none, secure-debug]
-
-# Validate layers are Yocto Project Compatible
-check-layers:
+Generate Machine Tests:
   extends: .setup
+  stage: Prepare
+  needs:
+    - job: Update Repositories
+      artifacts: true
   script:
-    - kas shell --update --force-checkout ci/base.yml:ci/meta-openembedded.yml:lockfile.yml --command \
+    - |
+      level=${CI_TEST_LEVEL:-}
+      if [ -z "$level" ]; then
+        case "$CI_PIPELINE_SOURCE" in
+          merge_request_event|schedule) level=middle ;;
+          *) level=quick ;;
+        esac
+      fi
+      echo "Generating $level machine tests"
+      set -- --level "$level"
+      if [ -n "${CI_TEST_MACHINE:-}" ]; then
+        set -- "$@" --machine "$CI_TEST_MACHINE"
+      fi
+      ./ci/generate-machine-ci.py "$@" > machine-ci.yml
+  artifacts:
+    paths:
+      - machine-ci.yml
+
+Launch Generated Machine Tests:
+  stage: Machine Tests
+  trigger:
+    forward:
+      yaml_variables: false
+    include:
+      - local: ci/pipeline-common.yml
+      - artifact: machine-ci.yml
+        job: Generate Machine Tests
+      - artifact: lockfile-ci.yml
+        job: Update Repositories
+    strategy: mirror
+
+# Additional jobs run after the complete machine pipeline succeeds.
+Check Layers:
+  extends: .setup
+  stage: Additional Checks
+  script:
+    - kas shell --force-checkout ci/base.yml:ci/meta-openembedded.yml:lockfile.yml --command \
       "yocto-check-layer-wrapper $CI_PROJECT_DIR/$LAYER --dependency $CI_PROJECT_DIR/meta-* $KAS_WORK_DIR/meta-openembedded/meta-oe --no-auto-dependency"
   parallel:
     matrix:
       - LAYER: [meta-arm, meta-arm-bsp, meta-arm-toolchain]
 
-corstone1000-fvp:
-  extends: .build
-  parallel:
-    matrix:
-      - FIRMWARE: corstone1000-firmware-only
-        TESTING: [testimage, tftf]
-      - FIRMWARE: none
-        TESTING: testimage
-
-corstone1000-mps3:
-  extends: .build
-  parallel:
-    matrix:
-      - FIRMWARE: corstone1000-firmware-only
-        TESTING: [none, tftf]
-      - FIRMWARE: none
-        SECUREDEBUG: [none, secure-debug]
-
-corstone1000-a320-fvp:
-  extends: .build
-  parallel:
-    matrix:
-      - FIRMWARE: corstone1000-firmware-only
-        TESTING: [testimage, tftf]
-      - FIRMWARE: none
-        TESTING: testimage
-
-documentation:
+Build Documentation:
   extends: .setup
+  stage: Additional Checks
   script:
     - |
-      # This can be removed when the kas container has python3-venv installed
       sudo apt-get update && sudo apt-get install --yes python3-venv
-
       python3 -m venv venv
       . ./venv/bin/activate
-
       pip3 install -r meta-arm-bsp/documentation/requirements.txt
-
-      for CONF in meta-*/documentation/*/conf.py ; do
-        echo Building $CONF...
-        SOURCE_DIR=$(dirname $CONF)
-        MACHINE=$(basename $SOURCE_DIR)
-        sphinx-build -vW $SOURCE_DIR build-docs/$MACHINE
+      for CONF in meta-*/documentation/*/conf.py; do
+        SOURCE_DIR=$(dirname "$CONF")
+        MACHINE=$(basename "$SOURCE_DIR")
+        sphinx-build -vW "$SOURCE_DIR" "build-docs/$MACHINE"
       done
       test -d build-docs/
   artifacts:
     paths:
       - build-docs/
 
-fvp-base:
+Build FVP Models:
   extends: .build
-  parallel:
-    matrix:
-      - TS: [none, fvp-base-ts]
-        TESTING: testimage
-      - FIRMWARE: [u-boot, edk2]
-        TESTING: testimage
-      - LTS: lts-revisions
-        TESTING: testimage
-      - KERNEL: linux-yocto-dev
-        LATEST: latest-revisions
-        TESTING: testimage
+  stage: Additional Checks
+  variables:
+    CI_KAS_FILES: ci/fvps.yml
 
-fvps:
-  extends: .build
-
-genericarm64:
-  extends: .build
-  parallel:
-    matrix:
-      - TOOLCHAINS: [gcc, clang]
-        TESTING: testimage
-      - KERNEL: linux-yocto-dev
-        TESTING: testimage
-
-juno:
-  extends: .build
-  parallel:
-    matrix:
-      - TOOLCHAINS: [gcc, clang]
-        FIRMWARE: [u-boot, edk2]
-
-# What percentage of machines in the layer do we build
-machine-coverage:
+Check Machine Coverage:
   extends: .setup
+  stage: Additional Checks
   script:
     - ./ci/check-machine-coverage
   coverage: '/Coverage: \d+/'
 
-metrics:
+Review Patch Metrics:
   extends: .setup
+  stage: Additional Checks
   artifacts:
     reports:
       metrics: metrics.txt
-  # TODO: upstream our customisations to the oe-core copy of patchreview
   script:
-    - kas shell --update --force-checkout ci/base.yml --command \
+    - kas shell --force-checkout ci/base.yml:lockfile.yml --command \
       "$CI_PROJECT_DIR/ci/patchreview $CI_PROJECT_DIR/meta-*/ --verbose --metrics $CI_PROJECT_DIR/metrics.txt"
 
-mps2-an521:
-  extends: .build
-  parallel:
-    matrix:
-      - LTS: [none, lts-revisions]
-        TESTING: tfm-tests
-
-corstone300-fvp:
-  extends: .build
-  parallel:
-    matrix:
-      - LTS: [none, lts-revisions]
-        TESTING: tfm-tests
-
-corstone310-fvp:
-  extends: .build
-  parallel:
-    matrix:
-      - LTS: [none, lts-revisions]
-        TESTING: tfm-tests
-
-pending-updates:
+Report Pending Updates:
   extends: .setup
-  # Only run this job for the default branch (master), or if forced with
-  # BUILD_FORCE_PENDING_UPDATES.
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $BUILD_FORCE_PENDING_UPDATES != null
+  stage: Additional Checks
   artifacts:
     paths:
       - update-report
   script:
     - rm -fr update-report
-    # This configuration has all of the layers we need enabled
-    - kas shell --update --force-checkout ci/qemuarm64.yml:ci/meta-openembedded.yml:ci/meta-secure-core.yml:lockfile.yml --command \
+    - kas shell --force-checkout ci/qemuarm64.yml:ci/meta-openembedded.yml:ci/meta-secure-core.yml:lockfile.yml --command \
       "$CI_PROJECT_DIR/scripts/machine-summary.py -t report -o $CI_PROJECT_DIR/update-report $($CI_PROJECT_DIR/ci/listmachines.py meta-arm meta-arm-bsp)"
 
-qemuarm64-secureboot:
-  extends: .build
-  parallel:
-    matrix:
-      - TOOLCHAINS: [gcc, clang]
-        FIRMWARE: [u-boot, edk2]
-        TCLIBC: [glibc, musl]
-        TS: [none, qemuarm64-secureboot-ts]
-        TESTING: testimage
-      - UEFISB: [none, uefi-secureboot]
-        TESTING: testimage
-      - KERNEL: linux-yocto-dev
-        TESTING: testimage
-
-qemuarm64:
-  extends: .build
-  parallel:
-    matrix:
-      - DISTRO: poky-tiny
-        FIRMWARE: [u-boot, edk2]
-        TESTING: testimage
-      - TF: tf-rmm
-
-qemuarm-secureboot:
-  extends: .build
-  parallel:
-    matrix:
-      - TOOLCHAINS: [gcc, clang]
-        TCLIBC: [glibc, musl]
-        TESTING: testimage
-      - DISTRO: [poky, poky-altcfg]
-        TESTING: testimage
-      - KERNEL: linux-yocto-dev
-        TESTING: testimage
-
-qemuarm:
-  extends: .build
-  parallel:
-    matrix:
-      - TOOLCHAINS: [gcc, clang]
-        TESTING: testimage
-      - DISTRO: poky-tiny
-        TESTING: testimage
-
-qemuarmv5:
-  extends: .build
-  parallel:
-    matrix:
-      - DISTRO: poky
-        KERNEL: [linux-yocto, linux-yocto-dev]
-        TESTING: testimage
-      - DISTRO: poky-tiny
-        TESTING: testimage
-
-rdn2:
-  extends: .build
-  parallel:
-    matrix:
-      - TESTING: testimage
-
-rdv2:
-  extends: .build
-  parallel:
-    matrix:
-      - TESTING: testimage
-
-sbsa-ref:
-  extends: .build
-  parallel:
-    matrix:
-      - TOOLCHAINS: [gcc, clang]
-        TESTING: testimage
-      - BOOTLOADER: u-boot
-        TESTING: testimage
-      - BOOTLOADER: u-boot
-        OPTEE: sbsa-ref-optee
-        TESTING: testimage
-      - DISTRO: poky-altcfg
-        TESTING: testimage
-      - KERNEL: linux-yocto-dev
-        TESTING: testimage
-
-selftest:
+Run Self Tests:
   extends: .setup
+  stage: Additional Checks
   script:
     - KASFILES=./ci/qemuarm64.yml:./ci/selftest.yml:lockfile.yml
-    - kas shell --update --force-checkout $KASFILES -c 'oe-selftest --num-processes 2 --select-tag meta-arm --run-all-tests'
+    - kas shell --force-checkout "$KASFILES" -c 'oe-selftest --num-processes 2 --select-tag meta-arm --run-all-tests'
 
-toolchains:
+Build Toolchains:
   extends: .build
+  stage: Additional Checks
+  variables:
+    CI_KAS_FILES: ci/toolchains.yml

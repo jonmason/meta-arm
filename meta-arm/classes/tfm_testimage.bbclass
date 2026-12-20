@@ -11,5 +11,5 @@ python do_testimage() {
 }
 
 do_testimage[depends] += "${TFM_TEST_MODEL_DEPENDS}"
-do_testimage[nostamp] = "1"
+do_testimage[nostamp] = "True"
 addtask testimage after do_compile before do_build

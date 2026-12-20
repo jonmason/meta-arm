@@ -24,7 +24,7 @@ args = parser.parse_args()
 
 gl = gitlab.Gitlab(args.server)
 project = gl.projects.get(args.project)
-artefact = project.artifacts.download(ref_name=args.refspec, job="update-repos")
+artefact = project.artifacts.download(ref_name=args.refspec, job="Update Repositories")
 
 z = zipfile.ZipFile(io.BytesIO(artefact))
 z.extract("lockfile.yml")

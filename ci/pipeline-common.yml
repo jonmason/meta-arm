@@ -1,0 +1,62 @@
+image: ${MIRROR_GHCR}/siemens/kas/kas:5.5
+
+variables:
+  FF_KUBERNETES_HONOR_ENTRYPOINT: 1
+  FF_USE_LEGACY_KUBERNETES_EXECUTION_STRATEGY: 0
+  CPU_REQUEST: ""
+  DEFAULT_TAG: ""
+  CACHE_DIR: $CI_PROJECT_DIR
+  MIRROR_GHCR: ghcr.io
+  EXTRA_KAS_FILES: ""
+  FATAL_WARNINGS: 0
+
+.setup:
+  tags:
+    - $DEFAULT_TAG
+  stage: Machine Tests
+  interruptible: true
+  variables:
+    KUBERNETES_CPU_REQUEST: $CPU_REQUEST
+    KAS_WORK_DIR: $CI_PROJECT_DIR/work
+    KAS_BUILD_DIR: $KAS_WORK_DIR/build
+    KAS_REPO_REF_DIR: ""
+    SSTATE_DIR: $CACHE_DIR/sstate
+    DL_DIR: $CACHE_DIR/downloads
+    BB_LOGCONFIG: $CI_PROJECT_DIR/ci/logging.yml
+    IMAGE_DIR: $KAS_BUILD_DIR/tmp/deploy/images
+  before_script:
+    - rm -rf "$KAS_WORK_DIR"
+    - mkdir --parents "$KAS_WORK_DIR" "$SSTATE_DIR" "$DL_DIR"
+    - if [ -n "$KAS_REPO_REF_DIR" ]; then mkdir --parents "$KAS_REPO_REF_DIR"; fi
+
+.build:
+  extends: .setup
+  rules:
+    - if: '$BUILD_ENABLE_REGEX != null && $CI_JOB_NAME !~ $BUILD_ENABLE_REGEX'
+      when: never
+    - if: '$KERNEL == "linux-yocto-dev"'
+      allow_failure: true
+    - when: on_success
+  script:
+    - |
+      if [ -n "${LOCKFILE_B64:-}" ]; then
+        printf '%s' "$LOCKFILE_B64" | base64 -d > lockfile.yml
+      fi
+      KASFILES=${CI_KAS_FILES:-$(./ci/jobs-to-kas "$CI_JOB_NAME" $EXTRA_KAS_FILES)}
+      KASFILES="$KASFILES:lockfile.yml"
+      echo "KASFILES=$KASFILES"
+      kas dump --force-checkout --resolve-refs --resolve-env "$KASFILES"
+      kas build "$KASFILES"
+      if [ "$FATAL_WARNINGS" -ne 0 ]; then
+        ./ci/check-warnings "$KAS_BUILD_DIR/warnings.log"
+      fi
+      kas shell ci/base.yml:lockfile.yml --command "$CI_PROJECT_DIR/ci/junit.sh $KAS_BUILD_DIR"
+  artifacts:
+    name: logs
+    when: on_failure
+    expire_in: 1 week
+    paths:
+      - $KAS_BUILD_DIR/tmp*/work*/**/temp/log.do_*.*
+      - $KAS_BUILD_DIR/tmp*/work*/**/testimage/*
+    reports:
+      junit: $KAS_BUILD_DIR/tmp/log/oeqa/junit.xml
