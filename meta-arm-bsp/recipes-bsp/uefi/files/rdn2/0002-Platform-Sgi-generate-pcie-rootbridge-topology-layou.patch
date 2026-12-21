@@ -1,4 +1,4 @@
-From a056816b5a8976757bdbb6fdefa106a7974b5243 Mon Sep 17 00:00:00 2001
+From 9fe8055c9876af7f50ef7d2dca0e55ee8fabe06a Mon Sep 17 00:00:00 2001
 From: Nishant Sharma <nishant.sharma@arm.com>
 Date: Thu, 28 Oct 2021 13:41:01 +0100
 Subject: [PATCH] Platform/Sgi: generate pcie rootbridge topology layout
@@ -17,6 +17,9 @@ Signed-off-by: Nishant Sharma <nishant.sharma@arm.com>
 Change-Id: I39d64bf56048e3509f379c6e22514fe12898b2c3
 
 Upstream-Status: Pending [https://gitlab.arm.com/infra-solutions/reference-design/platsw/edk2-platforms/-/commit/eaef2c62b47dbed387b2455f642ed0e0b425dbe1]
+[Jon: Initialize the root bridge index before its first use.
+Clang treats the uninitialized value as an error with -Werror.]
+
 Signed-off-by: Jon Mason <jon.mason@arm.com>
 ---
  Platform/ARM/SgiPkg/Include/SgiPlatform.h     |  42 ++++
@@ -81,7 +84,7 @@ index 3465001e2e0b..8497f92615f2 100644
  typedef struct {
    UINTN  PlatformId;
 diff --git a/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c b/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c
-index e53aab58f829..4bb236dc6e46 100644
+index e53aab58f829..4ecf12e5a636 100644
 --- a/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c
 +++ b/Platform/ARM/SgiPkg/Library/PciHostBridgeLib/PciHostBridgeLib.c
 @@ -8,19 +8,25 @@
@@ -249,7 +252,7 @@ index e53aab58f829..4bb236dc6e46 100644
 +{
 +  EFI_STATUS Status;
 +  SGI_PCIE_IO_BLOCK *IoBlock;
-+  UINT8 Idx;
++  UINT8 Idx = 0;
 +  UINTN LoopRootPort;
 +  UINTN LoopIoBlock;
 +  PCI_ROOT_BRIDGE *Bridges;
