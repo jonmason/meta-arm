@@ -5,6 +5,10 @@ COMPATIBLE_MACHINE = "sbsa-ref"
 TFA_PLATFORM       = "qemu_sbsa"
 TFA_INSTALL_TARGET = "bl1 fip"
 
+# EDK2 packages TF-A into the SBSA flash image, so TF-A cannot use EDK2
+# as BL33. The generic EDK2 CI fragment enables TFA_UEFI for other boards.
+TFA_UEFI:sbsa-ref = "0"
+
 # The generic QEMU settings use trusted DRAM; SBSA loads BL32 in SRAM.
 EXTRA_OEMAKE:remove = "BL32_RAM_LOCATION=tdram"
 
