@@ -6,3 +6,9 @@ failed to find screen to remove
 
 # appears with upgrade to kernel 6.18
 PCI: OF: of_root node is NULL, cannot create PCI host bridge node
+
+# The current SBSA boot path has no usable FF-A notification IRQ mapping.
+# Synchronous OP-TEE calls and the xtest suite work without it.
+ARM FF-A: Failed to create IRQ mapping!
+ARM FF-A: Notification setup failed -95, not enabled
+optee: Failed to initialize async notifications: -95
