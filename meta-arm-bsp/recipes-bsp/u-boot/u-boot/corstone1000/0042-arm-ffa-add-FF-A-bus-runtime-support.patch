@@ -131,7 +131,7 @@ index 00000000000..82c75da7d4b
 +static __ffa_runtime_data struct ffa_priv_runtime ffa_priv_rt = {0};
 +
 +/* Arm FF-A driver runtime operations */
-+static const __ffa_runtime_data struct ffa_bus_ops_runtime ffa_ops_rt = {
++static __ffa_runtime_data struct ffa_bus_ops_runtime ffa_ops_rt = {
 +	.sync_send_receive = ffa_msg_send_direct_req_hdlr_runtime,
 +};
 +
