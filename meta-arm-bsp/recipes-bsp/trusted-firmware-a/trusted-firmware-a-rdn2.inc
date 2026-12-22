@@ -19,4 +19,5 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files/rdn2:"
 SRC_URI += " \
     file://0001-rdn2-add-pcie-mmap.patch \
     file://0002-rdn2-save-sve-context.patch \
+    file://0003-libc-allow-taking-the-address-of-memset.patch \
 "

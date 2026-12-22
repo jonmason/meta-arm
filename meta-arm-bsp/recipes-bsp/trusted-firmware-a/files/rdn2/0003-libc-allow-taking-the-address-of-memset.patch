@@ -1,0 +1,30 @@
+From 7b2d06bf530d1c2268d2922a814d93e5960553b5 Mon Sep 17 00:00:00 2001
+From: Jon Mason <jon.mason@arm.com>
+Date: Tue, 22 Dec 2026 11:18:12 -0500
+Subject: [PATCH] libc: allow taking the address of memset
+
+Keep direct calls mapped to the compiler builtin, but let Mbed TLS
+take the address of the real memset implementation. Clang rejects
+using a builtin function as a function pointer.
+
+Upstream-Status: Pending
+Signed-off-by: Jon Mason <jon.mason@arm.com>
+---
+ include/lib/libc/string.h | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/include/lib/libc/string.h b/include/lib/libc/string.h
+index c7ef1d78091b..e1da33337537 100644
+--- a/include/lib/libc/string.h
++++ b/include/lib/libc/string.h
+@@ -21,7 +21,9 @@
+  * provide an implementation.
+  */
+ #define memcpy  __builtin_memcpy
+-#define memset  __builtin_memset
++/* Preserve the memset symbol for callers that take its address. */
++void *memset(void *dst, int val, size_t count);
++#define memset(dst, val, count) __builtin_memset(dst, val, count)
+ #define memcmp  __builtin_memcmp
+ #define memchr  __builtin_memchr
+ #define strcmp  __builtin_strcmp
