@@ -51,7 +51,7 @@ Generate Machine Tests:
       artifacts: true
   script:
     - |
-      level=${CI_TEST_LEVEL:-}
+      level=${CI_TEST_LEVEL:-middle}
       if [ -z "$level" ]; then
         case "$CI_PIPELINE_SOURCE" in
           merge_request_event|schedule) level=middle ;;
