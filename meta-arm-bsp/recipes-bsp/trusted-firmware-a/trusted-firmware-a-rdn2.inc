@@ -15,9 +15,9 @@ EXTRA_OEMAKE += "TRUSTED_BOARD_BOOT=1 GENERATE_COT=1 ARM_ROTPK_LOCATION=devel_rs
 EXTRA_OEMAKE += "host-poetry=''"
 DEPENDS += "cot-dt2c-native"
 
-FILESEXTRAPATHS:prepend := "${THISDIR}/files/rdn2:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files/shared:${THISDIR}/files/rdn2:"
 SRC_URI += " \
     file://0001-rdn2-add-pcie-mmap.patch \
     file://0002-rdn2-save-sve-context.patch \
-    file://0003-libc-allow-taking-the-address-of-memset.patch \
+    file://0001-libc-allow-taking-the-address-of-memset.patch \
 "

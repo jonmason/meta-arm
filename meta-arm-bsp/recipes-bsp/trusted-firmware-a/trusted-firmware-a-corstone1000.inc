@@ -2,11 +2,12 @@
 
 COMPATIBLE_MACHINE = "(corstone1000)"
 
-FILESEXTRAPATHS:prepend := "${THISDIR}/files/corstone1000:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files/shared:${THISDIR}/files/corstone1000:"
 SRC_URI:append = " \
 	file://0001-Fix-FF-A-version-in-SPMC-manifest.patch \
 	file://0002-plat-corstone1000-align-BL-config-region.patch \
 	file://0003-plat-corstone1000-delay-early-GPT-access.patch \
+	file://0001-libc-allow-taking-the-address-of-memset.patch \
 "
 
 TFA_DEBUG = "1"
