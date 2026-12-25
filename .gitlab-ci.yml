@@ -66,7 +66,7 @@ stages:
     - |
       KASFILES=$(./ci/jobs-to-kas "$CI_JOB_NAME" $EXTRA_KAS_FILES):lockfile.yml
       echo KASFILES=$KASFILES
-      kas dump --update --force-checkout --resolve-refs --resolve-env $KASFILES
+      kas dump --force-checkout --resolve-refs --resolve-env $KASFILES
       kas build $KASFILES
       if [ $FATAL_WARNINGS -ne 0 ]; then
         ./ci/check-warnings $KAS_BUILD_DIR/warnings.log
@@ -129,7 +129,7 @@ update-repos:
 check-layers:
   extends: .setup
   script:
-    - kas shell --update --force-checkout ci/base.yml:ci/meta-openembedded.yml:lockfile.yml --command \
+    - kas shell --force-checkout ci/base.yml:ci/meta-openembedded.yml:lockfile.yml --command \
       "yocto-check-layer-wrapper $CI_PROJECT_DIR/$LAYER --dependency $CI_PROJECT_DIR/meta-* $KAS_WORK_DIR/meta-openembedded/meta-oe --no-auto-dependency"
   parallel:
     matrix:
@@ -232,7 +232,7 @@ metrics:
       metrics: metrics.txt
   # TODO: upstream our customisations to the oe-core copy of patchreview
   script:
-    - kas shell --update --force-checkout ci/base.yml --command \
+    - kas shell --force-checkout ci/base.yml:lockfile.yml --command \
       "$CI_PROJECT_DIR/ci/patchreview $CI_PROJECT_DIR/meta-*/ --verbose --metrics $CI_PROJECT_DIR/metrics.txt"
 
 musca-b1:
@@ -254,7 +254,7 @@ pending-updates:
   script:
     - rm -fr update-report
     # This configuration has all of the layers we need enabled
-    - kas shell --update --force-checkout ci/qemuarm64.yml:ci/meta-openembedded.yml:ci/meta-secure-core.yml:lockfile.yml --command \
+    - kas shell --force-checkout ci/qemuarm64.yml:ci/meta-openembedded.yml:ci/meta-secure-core.yml:lockfile.yml --command \
       "$CI_PROJECT_DIR/scripts/machine-summary.py -t report -o $CI_PROJECT_DIR/update-report $($CI_PROJECT_DIR/ci/listmachines.py meta-arm meta-arm-bsp)"
 
 qemuarm64-secureboot:
@@ -338,7 +338,7 @@ selftest:
   extends: .setup
   script:
     - KASFILES=./ci/qemuarm64.yml:./ci/selftest.yml:lockfile.yml
-    - kas shell --update --force-checkout $KASFILES -c 'oe-selftest --num-processes 2 --select-tag meta-arm --run-all-tests'
+    - kas shell --force-checkout $KASFILES -c 'oe-selftest --num-processes 2 --select-tag meta-arm --run-all-tests'
 
 toolchains:
   extends: .build
